@@ -58,9 +58,9 @@ const cobrancas = pagamentos.map(p => ({
   parcela: (p.installmentNumber && p.installmentCount) ? `${p.installmentNumber}/${p.installmentCount}` : null
 })).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
 
-// credencial do WhatsApp (UAZAPI) viaja cifrada junto com os dados; o app usa para as cobranças em lote
-const whats = process.env.UAZAPI_TOKEN
-  ? { url: (process.env.UAZAPI_URL || 'https://roniautomacoes-pro.uazapi.com').replace(/\/$/, ''), token: process.env.UAZAPI_TOKEN }
+// credencial do WhatsApp (Evolution API na VPS) viaja cifrada junto com os dados; o app usa para as cobranças em lote
+const whats = (process.env.EVOLUTION_KEY && process.env.EVOLUTION_URL)
+  ? { tipo: 'evolution', url: process.env.EVOLUTION_URL.replace(/\/$/, ''), token: process.env.EVOLUTION_KEY, inst: process.env.EVOLUTION_INST || 'lidera' }
   : null;
 // ── resumo diário no WhatsApp do dono (às 8h de Brasília, ou quando pedido à mão) ──
 const brt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
@@ -96,9 +96,9 @@ if (querResumo) {
   txt += grupos.length ? grupos.map(g => `• ${apelido(g.nome)} · ${g.n > 1 ? g.n + '× · ' : ''}R$ ${brl(g.v)} · ${g.d} d`).join('\n') + '\n' : '• ninguém em atraso 🎉\n';
   txt += `\nCobrar: financeiro.somoslidera.com.br`;
   const numero = String(process.env.RESUMO_NUMERO || '').replace(/\D/g, '');
-  if (numero && process.env.UAZAPI_TOKEN) {
-    const url = (process.env.UAZAPI_URL || 'https://roniautomacoes-pro.uazapi.com').replace(/\/$/, '') + '/send/text';
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', token: process.env.UAZAPI_TOKEN }, body: JSON.stringify({ number: numero, text: txt }) });
+  if (numero && whats) {
+    const url = `${whats.url}/message/sendText/${encodeURIComponent(whats.inst)}`;
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', apikey: whats.token }, body: JSON.stringify({ number: numero, text: txt }) });
     console.log(r.ok ? `Resumo diário enviado para …${numero.slice(-4)}` : `Resumo diário FALHOU: HTTP ${r.status} ${(await r.text()).slice(0, 120)}`);
   } else {
     console.log('Resumo diário (sem RESUMO_NUMERO, só no log):\n' + txt);
@@ -127,12 +127,12 @@ if (existsSync(destino)) {
   try {
     const antigo = JSON.parse(readFileSync(destino, 'utf8'));
     if (antigo.total === saida.total) {
-      const chaveAntiga = antigo.assinatura, nova = 'v2|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '');
+      const chaveAntiga = antigo.assinatura, nova = 'v3|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '');
       const hashNovo = createHash('sha256').update(nova).digest('base64');
       if (chaveAntiga === hashNovo) { console.log('Sem mudanças — nada a publicar.'); process.exit(0); }
     }
   } catch {}
 }
-saida.assinatura = createHash('sha256').update('v2|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '')).digest('base64');
+saida.assinatura = createHash('sha256').update('v3|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '')).digest('base64');
 writeFileSync(destino, JSON.stringify(saida));
 console.log(`Publicado ${destino} (${saida.data.length} bytes cifrados)`);

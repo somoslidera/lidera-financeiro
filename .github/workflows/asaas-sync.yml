@@ -29,8 +29,9 @@ jobs:
         env:
           ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
           ASAAS_ENC_KEY: ${{ secrets.ASAAS_ENC_KEY }}
-          UAZAPI_TOKEN: ${{ secrets.UAZAPI_TOKEN }}
-          UAZAPI_URL: ${{ secrets.UAZAPI_URL }}
+          EVOLUTION_URL: ${{ secrets.EVOLUTION_URL }}
+          EVOLUTION_KEY: ${{ secrets.EVOLUTION_KEY }}
+          EVOLUTION_INST: ${{ secrets.EVOLUTION_INST }}
           RESUMO_NUMERO: ${{ secrets.RESUMO_NUMERO }}
           ENVIAR_RESUMO: ${{ (github.event_name == 'workflow_dispatch' && inputs.resumo) && '1' || '0' }}
         run: node scripts/asaas-sync.mjs
@@ -42,8 +43,9 @@ jobs:
         env:
           ASAAS_API_KEY: ${{ secrets.ASAAS_API_KEY }}
           ASAAS_ENC_KEY: ${{ secrets.ASAAS_ENC_KEY }}
-          UAZAPI_TOKEN: ${{ secrets.UAZAPI_TOKEN }}
-          UAZAPI_URL: ${{ secrets.UAZAPI_URL }}
+          EVOLUTION_URL: ${{ secrets.EVOLUTION_URL }}
+          EVOLUTION_KEY: ${{ secrets.EVOLUTION_KEY }}
+          EVOLUTION_INST: ${{ secrets.EVOLUTION_INST }}
           REGUA_ATIVA: ${{ vars.REGUA_ATIVA }}
         run: node scripts/regua.mjs
       - name: Publicar se mudou

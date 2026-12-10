@@ -1,4 +1,4 @@
-// Régua de cobrança automática por WhatsApp (UAZAPI).
+// Régua de cobrança automática por WhatsApp (Evolution API na VPS da Lidera).
 // Etapas: 1 dia antes · 1, 3 e 10 dias depois do vencimento. Um cliente recebe no máximo 1 mensagem por dia,
 // listando todas as parcelas em aberto. Consulta o Asaas ao vivo: quem pagou não recebe nada.
 // Só envia de verdade com REGUA_ATIVA=1; sem isso, só calcula a prévia. Envia de seg. a sáb., das 8h às 20h.
@@ -7,7 +7,7 @@ import { webcrypto as crypto, createHash } from 'node:crypto';
 
 const BASE = 'https://api.asaas.com/v3', KEY = process.env.ASAAS_API_KEY, ENC = process.env.ASAAS_ENC_KEY;
 const ATIVA = process.env.REGUA_ATIVA === '1';
-const UAZ = (process.env.UAZAPI_URL || 'https://roniautomacoes-pro.uazapi.com').replace(/\/$/, ''), TOK = process.env.UAZAPI_TOKEN;
+const EVO = (process.env.EVOLUTION_URL || '').replace(/\/$/, ''), TOK = EVO && process.env.EVOLUTION_KEY, INST = encodeURIComponent(process.env.EVOLUTION_INST || 'lidera');
 const DESTINO = 'regua.enc.json', MAX_POR_RODADA = 40;
 if (!KEY || !ENC) { console.error('Faltam ASAAS_API_KEY/ASAAS_ENC_KEY'); process.exit(1); }
 
@@ -112,7 +112,7 @@ if (ATIVA && NO_HORARIO && TOK && !PAUSADO) {
     try {
       for (const bloco of f.blocos) {
         if (saiu) await sleep((3 + Math.floor(Math.random() * 4)) * 1000);   // 3 a 6 s entre blocos
-        const r = await fetch(UAZ + '/send/text', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', token: TOK }, body: JSON.stringify({ number: f.tel, text: bloco }) });
+        const r = await fetch(`${EVO}/message/sendText/${INST}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', apikey: TOK }, body: JSON.stringify({ number: f.tel, text: bloco }) });
         if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 100)}`);
         saiu++;
       }

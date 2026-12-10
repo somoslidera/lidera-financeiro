@@ -2464,7 +2464,7 @@ window.sincronizarAsaas=async function(silencioso){
     try{S.reguaCache=await baixarRegua()}catch(e){console.warn('régua',e)}
     try{S.mktCache=await baixarCifrado('mkt.enc.json',S.mktCache)}catch(e){console.warn('meta/kiwify',e)}
     /* credencial do WhatsApp vem cifrada junto; um ajuste manual em Ajustes tem prioridade */
-    if(d.whats&&d.whats.token&&!(S.cfg.whats&&S.cfg.whats.manual))S.cfg.whats=Object.assign({},S.cfg.whats,{url:d.whats.url||'https://roniautomacoes-pro.uazapi.com',token:d.whats.token});
+    if(d.whats&&d.whats.token&&d.whats.url&&!(S.cfg.whats&&S.cfg.whats.manual&&S.cfg.whats.inst))S.cfg.whats=Object.assign({},S.cfg.whats,{url:d.whats.url,token:d.whats.token,inst:d.whats.inst||'lidera',manual:false});
     S.cfg.asaas=Object.assign({},S.cfg.asaas,{ultima:new Date().toISOString(),
       geradoEm:d.geradoEm||null,resumo:`${r.total} cobranças · ${r.novos} nova(s) · ${r.pagos} baixada(s)`+(r.sumiram?` · ${r.sumiram} fora do Asaas`:'')});
     save();render();
@@ -2840,19 +2840,21 @@ window.cbWa=id=>{const o=(cbDados()||[]).find(x=>x.id===id);if(!o||!o.tel)return
 function cbLog(o,canal,ok,erro){const t=cbTextoPara(o);S.cobrancas=S.cobrancas||[];S.cobrancas.unshift({id:uid(),cid:o.id,cliente:o.nome,tel:o.tel,data:new Date().toISOString(),valor:o.cobraveis.reduce((a,b)=>a+b.valor,0),qtd:o.cobraveis.length,canal,ok:!!ok,erro:erro||null,tpl:t.id,tplNome:t.nome});if(S.cobrancas.length>500)S.cobrancas.length=500;save()}
 window.cbUm=id=>{cb.sel.clear();cb.sel.add(id);cbEnviarSel()};
 
-/* envio pelo WhatsApp da Lidera (UAZAPI), com confirmação e progresso */
+/* envio pelo WhatsApp da Lidera (Evolution API na VPS), com confirmação e progresso */
 let whatsInfo=null;
+const waBase=c=>String(c.url||'').replace(/\/$/,''),waInst=c=>encodeURIComponent(c.inst||'lidera');
 async function whatsStatus(force){
-  const c=S.cfg.whats||{};if(!c.token)return null;
+  const c=S.cfg.whats||{};if(!c.token||!c.url)return null;
   if(whatsInfo&&!force)return whatsInfo;
-  try{const r=await fetch(String(c.url||'https://roniautomacoes-pro.uazapi.com').replace(/\/$/,'')+'/instance/status',{headers:{Accept:'application/json',token:c.token}});
-    const j=await r.json();const i=j.instance||{};whatsInfo={status:i.status||'?',nome:i.profileName||i.name||'',inst:i.name||''}}
+  try{const r=await fetch(waBase(c)+'/instance/fetchInstances?instanceName='+waInst(c),{headers:{Accept:'application/json',apikey:c.token}});
+    const j=await r.json();const i=(Array.isArray(j)?j[0]:j)||{};const fone=String(i.ownerJid||'').split('@')[0];
+    whatsInfo={status:i.connectionStatus==='open'?'connected':(i.connectionStatus||'?'),nome:i.profileName||(fone?'+'+fone:''),inst:i.name||c.inst||''}}
   catch(e){whatsInfo={status:'erro',nome:'',inst:''}}
   return whatsInfo;
 }
 async function whatsEnviar(numero,texto){
-  const c=S.cfg.whats||{};if(!c.token)throw new Error('sem-token');
-  const r=await fetch(String(c.url||'https://roniautomacoes-pro.uazapi.com').replace(/\/$/,'')+'/send/text',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',token:c.token},body:JSON.stringify({number:numero,text:texto})});
+  const c=S.cfg.whats||{};if(!c.token||!c.url)throw new Error('sem-token');
+  const r=await fetch(waBase(c)+'/message/sendText/'+waInst(c),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:c.token},body:JSON.stringify({number:numero,text:texto})});
   if(!r.ok){let t='';try{t=(await r.text()).slice(0,120)}catch(e){}throw new Error('http-'+r.status+(t?' '+t:''))}
   return r.json().catch(()=>({}));
 }
@@ -2869,7 +2871,7 @@ window.cbEnviarSel=async()=>{
   $('#cbModalFoot').innerHTML=`<button class="btn btn-ghost" data-close="ovCobrar" onclick="fechar('ovCobrar')">Cancelar</button><button class="btn btn-primary" id="cbGo">Enviar ${sel.length} mensagem${sel.length>1?'ns':''}</button>`;
   abrir('ovCobrar');
   const st=await whatsStatus(true);
-  const q=$('#cbQuem');if(q)q.innerHTML=st&&st.status==='connected'?`Vai sair do WhatsApp conectado: <b>${esc(st.nome||st.inst)}</b>.`:`<span style="color:var(--red)">⚠ O WhatsApp da Lidera não está conectado (${esc((st&&st.status)||'sem resposta')}). Verifique o UAZAPI antes de enviar.</span>`;
+  const q=$('#cbQuem');if(q)q.innerHTML=st&&st.status==='connected'?`Vai sair do WhatsApp conectado: <b>${esc(st.nome||st.inst)}</b>.`:`<span style="color:var(--red)">⚠ O WhatsApp da Lidera não está conectado (${esc((st&&st.status)||'sem resposta')}). Verifique o Evolution antes de enviar.</span>`;
   $('#cbGo').onclick=()=>cbDisparar(sel);
 };
 async function cbDisparar(sel){
@@ -2902,8 +2904,11 @@ async function renderWhats(){
   el.innerHTML=`<div style="display:flex;flex-direction:column;gap:11px">
     <div id="waSt" class="wa-status"><i></i>${c.token?'verificando conexão…':'não configurado'}</div>
     <div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:500">As cobranças em lote saem por este número. A credencial chega cifrada junto com os dados do Asaas; se preferir, informe outra aqui.</div>
-    <div class="fld"><label>Servidor UAZAPI</label><input id="waUrl" value="${esc(c.url||'https://roniautomacoes-pro.uazapi.com')}" placeholder="https://…"></div>
-    <div class="fld"><label>Token da instância</label><input id="waTok" type="password" value="${esc(c.token||'')}" placeholder="cole o token" autocomplete="off"></div>
+    <div class="fld"><label>Servidor Evolution</label><input id="waUrl" value="${esc(c.url||'')}" placeholder="https://…"></div>
+    <div class="frow">
+      <div class="fld"><label>Chave (apikey)</label><input id="waTok" type="password" value="${esc(c.token||'')}" placeholder="cole a chave" autocomplete="off"></div>
+      <div class="fld"><label>Instância</label><input id="waInst" value="${esc(c.inst||'lidera')}" placeholder="lidera"></div>
+    </div>
     <div class="frow">
       <div class="fld"><label>Intervalo mín. (s)</label><input id="waMin" type="number" min="3" max="120" value="${cbCfg().intMin||8}"></div>
       <div class="fld"><label>Intervalo máx. (s)</label><input id="waMax" type="number" min="3" max="180" value="${cbCfg().intMax||20}"></div>
@@ -2918,9 +2923,9 @@ async function renderWhats(){
     $('#whatsHint').textContent=st&&st.status==='connected'?esc(st.nome||''):''}
 }
 window.whatsSalvar=()=>{
-  const url=$('#waUrl').value.trim(),tok=$('#waTok').value.trim();
-  const antigo=(S.cfg.whats||{}).token||'';
-  S.cfg.whats=Object.assign({},S.cfg.whats,{url:url||'https://roniautomacoes-pro.uazapi.com',token:tok,manual:tok!==antigo?true:!!(S.cfg.whats&&S.cfg.whats.manual)});
+  const url=$('#waUrl').value.trim(),tok=$('#waTok').value.trim(),inst=($('#waInst').value||'').trim()||'lidera';
+  const ant=S.cfg.whats||{};const mudou=tok!==(ant.token||'')||url!==(ant.url||'')||inst!==(ant.inst||'lidera');
+  S.cfg.whats=Object.assign({},ant,{url,token:tok,inst,manual:mudou?true:!!ant.manual});
   cbCfg().intMin=Math.max(3,+$('#waMin').value||8);cbCfg().intMax=Math.max(cbCfg().intMin,+$('#waMax').value||20);
   cbCfg().numTeste=$('#waTeste').value.replace(/\D/g,'');
   whatsInfo=null;save();renderWhats();toast('WhatsApp salvo');
