@@ -1,5 +1,7 @@
 // Régua de cobrança automática por WhatsApp (Evolution API na VPS da Lidera).
-// Etapas: 1 dia antes · 1, 3 e 10 dias depois do vencimento. Um cliente recebe no máximo 1 mensagem por dia,
+// Etapas: 3 dias antes · no dia do pagamento · 1, 3 e 10 dias depois. As etapas contam a partir do DIA DO PAGAMENTO,
+// que é o vencimento rolado para o próximo dia útil (pula sábado, domingo e feriado nacional/bancário).
+// Um cliente recebe no máximo 1 mensagem por dia,
 // listando todas as parcelas em aberto. Consulta o Asaas ao vivo: quem pagou não recebe nada.
 // Só envia de verdade com REGUA_ATIVA=1; sem isso, só calcula a prévia. Envia de seg. a sáb., das 8h às 20h.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -26,6 +28,21 @@ const NO_HORARIO = HORA >= 8 && HORA < 20 && DOW !== 0;
 const PAUSADO = !!(estado.pausaAte && HOJE <= estado.pausaAte);   // dia em que o dono já cobrou à mão
 const dias = venc => Math.round((Date.parse(HOJE + 'T00:00:00Z') - Date.parse(venc + 'T00:00:00Z')) / 86400000); // >0 = atrasado
 
+// ── dia útil bancário: o cliente só consegue pagar o boleto em dia de banco aberto
+function pascoa(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), t = h + l - 7 * m + 114; return new Date(Date.UTC(y, Math.floor(t / 31) - 1, (t % 31) + 1)); }
+const FER = {};
+function feriados(y) {
+  if (FER[y]) return FER[y];
+  // fixos nacionais (20/11 virou nacional pela Lei 14.759/2023)
+  const s = new Set(['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].map(d => `${y}-${d}`));
+  const p = pascoa(y), add = n => { const x = new Date(p.getTime() + n * 86400000); s.add(`${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}-${String(x.getUTCDate()).padStart(2, '0')}`); };
+  add(-48); add(-47); add(-2); add(60);   // carnaval (seg e ter), sexta-feira santa, corpus christi: banco fechado
+  return (FER[y] = s);
+}
+const ehUtil = s => { const d = new Date(s + 'T12:00:00Z').getUTCDay(); return d !== 0 && d !== 6 && !feriados(+s.slice(0, 4)).has(s); };
+function diaPagamento(venc) { let s = venc; for (let i = 0; i < 12 && !ehUtil(s); i++) { const x = new Date(s + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); s = x.toISOString().slice(0, 10); } return s; }
+const diasPag = venc => Math.round((Date.parse(HOJE + 'T00:00:00Z') - Date.parse(diaPagamento(venc) + 'T00:00:00Z')) / 86400000); // >0 = passou do dia de pagar
+
 // ── Asaas
 async function todos(p) { const out = []; let off = 0; for (let i = 0; i < 60; i++) { const s = p.includes('?') ? '&' : '?'; const r = await fetch(`${BASE}${p}${s}limit=100&offset=${off}`, { headers: { access_token: KEY, 'User-Agent': 'financeiro-lidera' } }); if (!r.ok) throw new Error(`Asaas ${p} ${r.status}`); const d = await r.json(); out.push(...(d.data || [])); if (!d.hasMore) break; off += 100; } return out; }
 const [pend, venc, clientes] = await Promise.all([todos('/payments?status=PENDING'), todos('/payments?status=OVERDUE'), todos('/customers')]);
@@ -38,8 +55,8 @@ estado.excecoes = EXC.map(e => ({ id: e.id, nome: (CLI[e.id] || {}).name || e.id
 const abertos = pend.concat(venc).filter(p => Number(p.value) > 0);
 
 // ── regras
-const ETAPAS = [{ id: 'antes', min: -1, max: 0 }, { id: 'd1', min: 1, max: 2 }, { id: 'd3', min: 3, max: 9 }, { id: 'd10', min: 10, max: 16 }];
-const ORDEM = { antes: 0, d1: 1, d3: 2, d10: 3 };
+const ETAPAS = [{ id: 'antes', min: -3, max: -1 }, { id: 'nodia', min: 0, max: 0 }, { id: 'd1', min: 1, max: 2 }, { id: 'd3', min: 3, max: 9 }, { id: 'd10', min: 10, max: 16 }];
+const ORDEM = { antes: 0, nodia: 1, d1: 2, d3: 3, d10: 4 };
 const etapaDe = d => ETAPAS.find(e => d >= e.min && d <= e.max);
 function fone(c) { let n = String((c && (c.mobilePhone || c.phone)) || '').replace(/\D/g, ''); if (!n) return null; if (n.length === 10 || n.length === 11) n = '55' + n; return (n.length < 12 || n.length > 13) ? null : n; }
 const brl = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -58,6 +75,14 @@ function montar(etapa, c, bs) {
     `${s.replace(/^Oi/, 'Oii')} Tudo certo?`,
     um ? `Passando para te enviar o boleto ${prog} que ${quando(b)}.` : `Passando para te enviar os ${bs.length} boletos ${prog}, que somam R$ ${brl(tot)}.`,
     `${um ? 'Deixo o link' : 'Deixo os links'} pra facilitar, dá pra pagar no Pix ou no boleto:\n${links}`];
+  if (etapa === 'nodia') return [
+    `${s.replace(/^Oi/, 'Oii')} Tudo bem?`,
+    um
+      ? (diaPagamento(b.dueDate) !== b.dueDate
+          ? `Passando para lembrar que ${item} venceu dia ${ddmm(b.dueDate)} e hoje é o primeiro dia útil para pagar.`
+          : `Passando para lembrar que ${item} vence hoje.`)
+      : `Passando para lembrar ${itemDe}.`,
+    `Deixo ${um ? 'o link' : 'os links'} aqui, dá pra pagar no Pix ou no boleto:\n${links}`];
   if (etapa === 'd1') return [
     `${s.replace(/^Oi/, 'Oii')} Tudo bem?`,
     um ? `A parcela de R$ ${brl(b.value)} ${prog} ${quando(b)} e ainda está em aberto.` : `As ${bs.length} parcelas ${prog}, que somam R$ ${brl(tot)}, estão em aberto.`,
@@ -83,7 +108,7 @@ function montar(etapa, c, bs) {
 const porCli = {};
 for (const p of abertos) {
   if (EXC_IDS.has(p.customer)) continue;
-  const e = etapaDe(dias(p.dueDate)); if (!e) continue;
+  const e = etapaDe(diasPag(p.dueDate)); if (!e) continue;
   if (estado.enviados[`${p.id}:${e.id}`]) continue;
   (porCli[p.customer] = porCli[p.customer] || []).push({ p, etapa: e.id });
 }
@@ -133,7 +158,7 @@ const corte = iso(new Date(brt.getTime() - 3 * 86400000));
 for (const k of Object.keys(estado.porDia)) if (k.split(':').pop() < corte) delete estado.porDia[k];
 estado.historico = estado.historico.slice(0, 500);
 estado.ativa = ATIVA;
-estado.etapas = ['1 dia antes', '1 dia depois', '3 dias depois', '10 dias depois'];
+estado.etapas = ['3 dias antes', 'no dia do pagamento', '1 dia depois', '3 dias depois', '10 dias depois'];
 estado.previa = fila.filter(f => !estado.porDia[`${f.cid}:${HOJE}`]);
 estado.ultimaRodada = new Date().toISOString();
 
