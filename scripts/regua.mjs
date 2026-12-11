@@ -3,7 +3,7 @@
 // que é o vencimento rolado para o próximo dia útil (pula sábado, domingo e feriado nacional/bancário).
 // Um cliente recebe no máximo 1 mensagem por dia,
 // listando todas as parcelas em aberto. Consulta o Asaas ao vivo: quem pagou não recebe nada.
-// Só envia de verdade com REGUA_ATIVA=1; sem isso, só calcula a prévia. Envia de seg. a sáb., das 8h às 20h.
+// Só envia de verdade com REGUA_ATIVA=1; sem isso, só calcula a prévia. Envia de seg. a sáb., a partir das 9h (as horas seguintes, até 20h, são rede de segurança se a rodada das 9h falhar).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { webcrypto as crypto, createHash } from 'node:crypto';
 
@@ -24,7 +24,7 @@ if (existsSync(DESTINO)) { try { Object.assign(estado, await decifra(JSON.parse(
 const brt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const HOJE = iso(brt), HORA = brt.getHours(), DOW = brt.getDay();
-const NO_HORARIO = HORA >= 8 && HORA < 20 && DOW !== 0;
+const NO_HORARIO = HORA >= 9 && HORA < 20 && DOW !== 0;
 const PAUSADO = !!(estado.pausaAte && HOJE <= estado.pausaAte);   // dia em que o dono já cobrou à mão
 const dias = venc => Math.round((Date.parse(HOJE + 'T00:00:00Z') - Date.parse(venc + 'T00:00:00Z')) / 86400000); // >0 = atrasado
 
@@ -123,7 +123,7 @@ for (const [cid, gat] of Object.entries(porCli)) {
   fila.push({ cid, cliente: c.name, tel, etapa, gatilhos: gat.map(g => `${g.p.id}:${g.etapa}`), ids: bs.map(b => b.id), valor: +bs.reduce((a, b) => a + Number(b.value), 0).toFixed(2), blocos: montar(etapa, c, bs), semTelefone: !tel });
 }
 fila.sort((a, b) => ORDEM[b.etapa] - ORDEM[a.etapa]);
-console.log(`Régua: ${fila.length} cliente(s) para hoje · ${EXC_IDS.size} na lista de exceções · ${ATIVA ? 'ATIVA' : 'modo teste'}${PAUSADO ? ' · PAUSADA até ' + estado.pausaAte : ''} · ${NO_HORARIO ? 'dentro do horário' : 'fora do horário (8h–20h, seg–sáb)'}`);
+console.log(`Régua: ${fila.length} cliente(s) para hoje · ${EXC_IDS.size} na lista de exceções · ${ATIVA ? 'ATIVA' : 'modo teste'}${PAUSADO ? ' · PAUSADA até ' + estado.pausaAte : ''} · ${NO_HORARIO ? 'dentro do horário' : 'fora do horário (a partir das 9h, seg–sáb)'}`);
 
 // ── envio
 const sleep = ms => new Promise(r => setTimeout(r, ms));
