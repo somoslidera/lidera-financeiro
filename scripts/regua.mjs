@@ -64,7 +64,7 @@ const ddmm = s => s.slice(8, 10) + '/' + s.slice(5, 7);
 function programa(desc) { const d = String(desc || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); if (d.includes('flow')) return 'do Sistema Flow'; if (d.includes('gestao de pessoas') || d.includes('lidera -')) return 'do Programa Lidera'; if (d.includes('consultoria lidera')) return 'da consultoria'; if (d.includes('self') || d.includes('segredos')) return 'do Segredos do Self-Service'; return 'do Lucro e Liberdade'; }
 function saud(c) { const doc = String(c.cpfCnpj || '').replace(/\D/g, ''); const p = String(c.name || '').trim().split(/\s+/)[0] || ''; return (doc.length === 11 && p.length >= 3) ? `Oi, ${p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()}!` : 'Oi!'; }
 function quando(b) { const d = dias(b.dueDate); if (d === -1) return 'vence amanhã'; if (d === 0) return 'vence hoje'; if (d === 1) return 'venceu ontem'; if (d < 0) return `vence dia ${ddmm(b.dueDate)}`; return `venceu dia ${ddmm(b.dueDate)}`; }
-const link = b => b.invoiceUrl || b.bankSlipUrl || '';
+const link = b => b.bankSlipUrl || b.invoiceUrl || '';   // sempre o PDF do boleto (traz o QR do Pix)
 // Cada mensagem sai em 4 blocos curtos, enviados em sequência, como alguém digitando.
 function montar(etapa, c, bs) {
   const um = bs.length === 1, b = bs[0], tot = bs.reduce((a, x) => a + Number(x.value), 0), prog = programa(b.description), s = saud(c);

@@ -48,7 +48,7 @@ const cobrancas = pagamentos.map(p => ({
   id: p.id,
   clienteId: p.customer || null,
   cliente: nomes[p.customer] || p.customer || '',
-  link: p.invoiceUrl || p.bankSlipUrl || null,     // página de pagamento (Pix + boleto)
+  link: p.bankSlipUrl || p.invoiceUrl || null,     // PDF do boleto (com QR do Pix); página só se não houver boleto
   valor: p.value,
   vencimento: p.dueDate,
   pagamento: p.paymentDate || p.clientPaymentDate || null,
@@ -127,12 +127,12 @@ if (existsSync(destino)) {
   try {
     const antigo = JSON.parse(readFileSync(destino, 'utf8'));
     if (antigo.total === saida.total) {
-      const chaveAntiga = antigo.assinatura, nova = 'v3|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '');
+      const chaveAntiga = antigo.assinatura, nova = 'v4|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '');
       const hashNovo = createHash('sha256').update(nova).digest('base64');
       if (chaveAntiga === hashNovo) { console.log('Sem mudanças — nada a publicar.'); process.exit(0); }
     }
   } catch {}
 }
-saida.assinatura = createHash('sha256').update('v3|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '')).digest('base64');
+saida.assinatura = createHash('sha256').update('v4|' + cobrancas.map(c => `${c.id}:${c.status}:${c.valor}:${c.vencimento}:${c.link ? 1 : 0}`).join('|') + '|' + clientesOut.map(c => `${c.id}:${c.telefone || ''}`).join(',') + '|w:' + (whats ? whats.token.slice(-6) : '')).digest('base64');
 writeFileSync(destino, JSON.stringify(saida));
 console.log(`Publicado ${destino} (${saida.data.length} bytes cifrados)`);
