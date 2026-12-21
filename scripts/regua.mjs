@@ -58,6 +58,9 @@ const abertos = pend.concat(venc).filter(p => Number(p.value) > 0);
 const ETAPAS = [{ id: 'antes', min: -3, max: -1 }, { id: 'nodia', min: 0, max: 0 }, { id: 'd1', min: 1, max: 2 }, { id: 'd3', min: 3, max: 9 }, { id: 'd10', min: 10, max: 16 }];
 const ORDEM = { antes: 0, nodia: 1, d1: 2, d3: 3, d10: 4 };
 const etapaDe = d => ETAPAS.find(e => d >= e.min && d <= e.max);
+// antecipar: [{ id, etapa, em }] em regua-config.json manda a etapa no dia 'em' (só nesse dia), mesmo antes do prazo normal
+const ANT = {};
+try { (JSON.parse(readFileSync('regua-config.json', 'utf8')).antecipar || []).forEach(a => { if (a && a.id && a.etapa in ORDEM && a.em === HOJE) ANT[a.id] = a; }); } catch {}
 function fone(c) { let n = String((c && (c.mobilePhone || c.phone)) || '').replace(/\D/g, ''); if (!n) return null; if (n.length === 10 || n.length === 11) n = '55' + n; return (n.length < 12 || n.length > 13) ? null : n; }
 const brl = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ddmm = s => s.slice(8, 10) + '/' + s.slice(5, 7);
@@ -108,7 +111,10 @@ function montar(etapa, c, bs) {
 const porCli = {};
 for (const p of abertos) {
   if (EXC_IDS.has(p.customer)) continue;
-  const e = etapaDe(diasPag(p.dueDate)); if (!e) continue;
+  let e = etapaDe(diasPag(p.dueDate));
+  const a = ANT[p.customer];   // etapa antecipada para hoje (pedido do dono); a etapa normal depois não repete
+  if (a && diasPag(p.dueDate) >= 1 && (!e || ORDEM[a.etapa] > ORDEM[e.id]) && !estado.enviados[`${p.id}:${a.etapa}`]) e = { id: a.etapa };
+  if (!e) continue;
   if (estado.enviados[`${p.id}:${e.id}`]) continue;
   (porCli[p.customer] = porCli[p.customer] || []).push({ p, etapa: e.id });
 }
