@@ -762,7 +762,7 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .pm-graf{padding:14px 22px 12px;border-top:1px solid var(--line-2)}
 .pm-graf h4{font-size:13.5px;font-weight:700;margin-bottom:8px}
 /* o ano */
-.an-ir{float:right;font-size:12.5px}
+.an-ir{float:right;font-size:12.5px;display:inline-flex;gap:14px}
 .an-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .an-conta{grid-template-columns:repeat(4,1fr)}
 .an-frase{font-size:13.5px;line-height:1.55;color:var(--muted);font-weight:500;padding:6px 0 12px;max-width:76ch}
@@ -805,6 +805,20 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .cg-topo{padding-right:22px}.cg-sel{width:auto;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px;color:var(--ink);font-weight:600;font-size:13px}
 @media(max-width:820px){.cg-topo{padding-right:16px}.cg-topo .seg,.cg-sel{margin-left:16px}.cg-topo .an-sec{padding-left:16px}.cg-sel{font-size:16px}.cg-a{padding:6px 16px 8px}.cg-obs{padding:4px 16px 14px}
   .cg-a .cg-r{grid-template-columns:minmax(0,1fr) 93px 42px 42px;gap:6px;font-size:12px}.cg-a .cg-g .cg-n{gap:8px}.cg-a .cg-b{display:none}.cg-a .cg-h{font-size:10.5px}.cg-a .cg-c .cg-n{padding-left:16px}}
+/* DRE */
+.dr-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 22px 4px}.dr-nav .seg+.seg{margin-left:auto}
+.dr-nav .icon-btn{font-size:20px;line-height:1}.dr-nav .icon-btn:disabled{opacity:.3}.dr-nav .cg-sel{margin-left:0}
+.dr-frase{padding:8px 22px 6px}
+.pc tr.dr-t>th:first-child,.pc tr.dr-t>td{font-weight:800;border-bottom:2px solid var(--line);background:var(--bg-2)}
+.pc.dr-a tr.dr-t>td.dr-p{background:var(--bg-2)}
+.pc .dr-p{color:var(--muted)}.pc .dr-p.pos{color:var(--green)}.pc .dr-p.neg{color:var(--red)}
+.pc thead th small{display:block;font-size:10px;font-weight:600;color:var(--soft)}
+.pc.dr-m{max-width:860px}.pc.dr-m .dr-ant{color:var(--muted);font-weight:500}
+.pc.dr-a th,.pc.dr-a td{padding:8px 5px}.pc.dr-a tr>th:first-child{padding-left:22px;min-width:160px}.pc.dr-a tr.pc-i>th:first-child,.pc.dr-m tr.pc-i>th:first-child{padding-left:38px}.pc.dr-a tr>:last-child{padding-right:22px}
+.pc .dr-sb{padding-left:16px;font-weight:700;font-size:12.5px}
+.dr-obs{padding-top:10px}
+#dreBox .cg-topo .an-sec{flex:1;min-width:240px}#dreBox .cg-topo{padding-top:4px}.pc.dr-a{font-size:12px}
+@media(max-width:820px){.dr-nav,.dr-frase{padding-left:16px;padding-right:16px}.pc.dr-m .dr-ant{display:none}.pc.dr-a tr>th:first-child{padding-left:16px;min-width:128px;max-width:140px}.dr-nav .cg-sel{flex:1;min-width:0}}
 /* comparação entre meses */
 .pc-hint{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 22px 4px;font-size:12px;color:var(--muted);font-weight:500}
 .pc-wrap{overflow-x:auto;padding-bottom:8px}
@@ -959,6 +973,9 @@ body.dark .lv-chips button.on{color:var(--gold-soft);background:rgba(220,199,154
   <button class="nav-item" data-v="ano">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 17v-3M12 17v-4.5M16 17v-2"/></svg>
     <span>O ano</span></button>
+  <button class="nav-item" data-v="dre">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+    <span>DRE</span></button>
   <button class="nav-item" data-v="lanc">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>
     <span>Lançamentos</span></button>
@@ -1021,7 +1038,7 @@ body.dark .lv-chips button.on{color:var(--gold-soft);background:rgba(220,199,154
       <div id="dashHero"></div>
       <div class="kpi-row" id="kpiRow"></div>
       <div class="card panel">
-        <h3>Fluxo de caixa mensal <span class="hint" id="fluxoHint"></span><button class="pm-link an-ir" onclick="goView('ano')">Ver o ano inteiro</button></h3>
+        <h3>Fluxo de caixa mensal <span class="hint" id="fluxoHint"></span><span class="an-ir"><button class="pm-link" onclick="goView('dre')">Ver o DRE</button><button class="pm-link" onclick="goView('ano')">Ver o ano inteiro</button></span></h3>
         <div class="chart-wrap" id="chartFluxo"></div>
         <div class="chart-legend">
           <span><i style="background:var(--green)"></i>Receita realizada</span>
@@ -1055,6 +1072,7 @@ body.dark .lv-chips button.on{color:var(--gold-soft);background:rgba(220,199,154
 
     <!-- ══════════ O ANO ══════════ -->
     <section class="view" id="view-ano"><div id="anoBox"></div></section>
+    <section class="view" id="view-dre"><div id="dreBox"></div></section>
 
     <!-- ══════════ LANÇAMENTOS ══════════ -->
     <section class="view" id="view-lanc">
@@ -1599,8 +1617,8 @@ function periodoAnterior(){
 const labelPeriodo=()=>$('#periodSel').selectedOptions[0].textContent.replace('…','');
 
 /* ═══════════════ NAVEGAÇÃO ═══════════════ */
-const TITULOS={ano:'O ano',dash:'Dashboard',proj:'Fluxo de caixa',lanc:'Lançamentos',cobranca:'Cobrança',fixas:'Despesas fixas',vendas:'Vendas',cartoes:'Cartões de crédito',cad:'Cadastros'};
-const TITULOS_MOB={ano:'O ano',dash:'Início',proj:'Fluxo',lanc:'Extrato',cobranca:'Cobrança',fixas:'Fixas',vendas:'Vendas',cartoes:'Cartões',cad:'Ajustes'};
+const TITULOS={dre:'DRE',ano:'O ano',dash:'Dashboard',proj:'Fluxo de caixa',lanc:'Lançamentos',cobranca:'Cobrança',fixas:'Despesas fixas',vendas:'Vendas',cartoes:'Cartões de crédito',cad:'Cadastros'};
+const TITULOS_MOB={dre:'DRE',ano:'O ano',dash:'Início',proj:'Fluxo',lanc:'Extrato',cobranca:'Cobrança',fixas:'Fixas',vendas:'Vendas',cartoes:'Cartões',cad:'Ajustes'};
 const ehMobile=()=>window.matchMedia('(max-width:820px)').matches;
 let viewAtual='dash';
 function goView(v){
@@ -1610,7 +1628,7 @@ function goView(v){
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));
   $('#viewTitle').textContent=(ehMobile()?TITULOS_MOB:TITULOS)[v];
   $('#viewTitle').dataset.v=v;
-  $('#topbar').classList.toggle('sem-periodo',v==='cobranca'||v==='proj'||v==='ano');
+  $('#topbar').classList.toggle('sem-periodo',v==='cobranca'||v==='proj'||v==='ano'||v==='dre');
   $('#content').scrollTop=0;
   render();
 }
@@ -4374,7 +4392,7 @@ function renderAno(){
   </div>`:''}`;
   anGraf(d,conf);
   $('#cgTab').onclick=e=>{const td=e.target.closest('td.cl');if(!td)return;const m=+td.dataset.m;
-    anMostra(cgNome(td.dataset.g)+' · '+mesLabelLong(d.ks[m]),S.lancs.filter(l=>l.tipo==='D'&&l.status==='R'&&anData(l).slice(0,7)===d.ks[m]&&cgDaCat(S.categorias.find(c=>c.id===l.catId))===td.dataset.g))};
+    anMostra(cgNome(td.dataset.g)+' · '+mesLabelLong(d.ks[m]),S.lancs.filter(l=>l.tipo==='D'&&l.status==='R'&&anData(l).slice(0,7)===d.ks[m]&&cgDe(l)===td.dataset.g))};
   const tb=$('#anTab');tb.onclick=e=>{const td=e.target.closest('td.cl');if(td)anLista(td.dataset.k,+td.dataset.m)};
 }
 function anGraf(d,conf){
@@ -4413,21 +4431,23 @@ window.anAno=a=>{an.ano=a;an.cgMes=null;renderAno()};
 window.anCat=b=>{const k=b.dataset.g, w=$('#anTab'), x=w.scrollLeft;an.abertas.has(k)?an.abertas.delete(k):an.abertas.add(k);renderAno();$('#anTab').scrollLeft=x};
 
 /* ═══════════════ CENTROS DE CUSTO (para onde vai o dinheiro) ═══════════════ */
-const CG=[['socios','Retiradas dos sócios'],['equipe','Mão de obra'],['trafego','Tráfego pago'],['mkt','Marketing'],['soft','Ferramentas e software'],['oper','Custos operacionais'],['imp','Impostos'],['edu','Educação e mentorias'],['inv','Investimentos'],['class','A classificar']];
+const CG=[['socios','Retiradas dos sócios'],['equipe','Mão de obra'],['rep','Repasses a consultores'],['trafego','Tráfego pago'],['mkt','Marketing'],['soft','Ferramentas e software'],['oper','Custos operacionais'],['imp','Impostos'],['edu','Educação e mentorias'],['inv','Investimentos'],['class','A classificar']];
 const CG_CAT={'9xuy41ibljh7':'socios',gchupzc49004:'socios','5lxo6qjiujv6':'equipe','c28-enc':'equipe',wnnhj7xvg0fn:'trafego','c28-mkt':'mkt','9t84azytjxep':'soft','58drc11ertj5':'imp',oh9sdbdw2pcn:'edu',bdod6btl4fmm:'edu',q85jsg65kxvf:'inv',rhocn9j2qp89:'inv','aclass-d':'class'};
-const cgNome=k=>(CG.find(g=>g[0]===k)||CG[5])[1];
+const cgNome=k=>(CG.find(g=>g[0]===k)||CG.find(g=>g[0]==='oper'))[1];
 const cgDaCat=c=>!c?'class':c.grupo||CG_CAT[c.id]||(/a classificar/i.test(c.nome)?'class':'oper');
+/* repasse a consultor é custo do contrato, não folha */
+const cgDe=l=>/^repasse\b/i.test(l.desc||'')?'rep':cgDaCat(S.categorias.find(c=>c.id===l.catId));
 function cgDados(ls){
   const o={R:0,D:0,g:{}}, cs=new Map(S.categorias.map(c=>[c.id,c]));
   ls.forEach(l=>{
     o[l.tipo]+=l.valor;if(l.tipo!=='D')return;
-    const c=cs.get(l.catId), k=cgDaCat(c), g=o.g[k]||(o.g[k]={k,nome:cgNome(k),t:0,rev:0,cats:{},ls:[]}), cn=c?c.nome:'Sem categoria';
+    const c=cs.get(l.catId), k=cgDe(l), g=o.g[k]||(o.g[k]={k,nome:cgNome(k),t:0,rev:0,cats:{},ls:[]}), cn=c?c.nome:'Sem categoria';
     g.t+=l.valor;g.ls.push(l);if(l.revisar&&k!=='class')g.rev+=l.valor;
     const x=g.cats[cn]||(g.cats[cn]={nome:cn,t:0,ls:[]});x.t+=l.valor;x.ls.push(l)});
   o.l=Object.values(o.g).sort((a,b)=>(a.k==='class')-(b.k==='class')||b.t-a.t);
   return o;
 }
-const cgPct=(v,t)=>!t?'·':(v/t*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const cgPct=(v,t)=>!t?'·':(v/t<-.0005?'−':'')+Math.abs(v/t*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 function cgPainel(ls){
   const d=cgDados(ls);if(!d.l.length)return `<div class="empty">Sem dados no período.</div>`;
   const mx=Math.max(...d.l.map(g=>g.t));
@@ -4444,7 +4464,7 @@ function cgAno(d){
   /* mês a mês */
   const base=an.cgBase||'R', gs={};
   S.lancs.forEach(l=>{if(l.tipo!=='D'||l.status!=='R'||anData(l).slice(0,4)!==an.ano)return;
-    const k=cgDaCat(S.categorias.find(x=>x.id===l.catId));(gs[k]=gs[k]||d.ks.map(()=>0))[+anData(l).slice(5,7)-1]+=l.valor});
+    const k=cgDe(l);(gs[k]=gs[k]||d.ks.map(()=>0))[+anData(l).slice(5,7)-1]+=l.valor});
   const soma=a=>a.reduce((x,y)=>x+y,0), cel=(v,t)=>base==='V'?anN(v):!t?'<i>·</i>':!v?'<i>0</i>':v/t<.005?'<i>&lt;1%</i>':Math.round(v/t*100)+'%';
   const den=base==='D'?d.D:d.R, linha=(nome,m,cls,k)=>`<tr class="${cls||''}"><th scope="row">${nome}</th>${m.map((v,i)=>`<td${k&&v?` class="cl" data-g="${k}" data-m="${i}"`:''}>${d.R[i]||d.D[i]?cel(v,den[i]):'<i>·</i>'}</td>`).join('')}<td class="tt">${cel(soma(m),soma(den))}</td></tr>`;
   const ord=Object.entries(gs).sort((a,b)=>(a[0]==='class')-(b[0]==='class')||soma(b[1])-soma(a[1]));
@@ -4470,6 +4490,84 @@ window.cgItens=(g,cn)=>{const c=an.cg.g[g]&&an.cg.g[g].cats[cn];if(!c)return;con
   c.ls.forEach(l=>{const n=anItem(l), k=norm(n);(it[k]=it[k]||{n,t:0,ls:[]}).ls.push(l);it[k].t+=l.valor});
   acoesSheet({titulo:cn,sub:`${fmt(c.t)} · ${cgPct(c.t,an.cg.R)} do que entrou`,itens:Object.values(it).sort((a,b)=>b.t-a.t).map(x=>({t:x.n,sub:`${fmt(x.t)} · ${x.ls.length} ${x.ls.length===1?'lançamento':'lançamentos'}`,ico:icoDown,fn:()=>setTimeout(()=>anMostra(x.n,x.ls),60)}))});
   const li=$('#ovAcoes .ac-list');if(li)li.classList.add('an-lista')};
+
+/* ═══════════════ DRE (mês a mês, realizado e previsto) ═══════════════ */
+const dr={modo:null,ano:null,mes:null,base:'V',ab:new Set()};
+const DR_L=[['rec','Receita','t'],['imp','Impostos','g'],['liq','Receita líquida','t'],['equipe',0,'g'],['rep',0,'g'],['trafego',0,'g'],['mkt',0,'g'],['soft',0,'g'],['oper',0,'g'],['edu',0,'g'],['class',0,'g'],['op','Resultado da operação','t'],['socios',0,'g'],['inv',0,'g'],['fim','Resultado final','t']].map(x=>({k:x[0],nome:x[1]||cgNome(x[0]),t:x[2]==='t'}));
+function drDados(){
+  const h=hoje(), k0=mesKey(h), N=Math.min(24,25-+k0.slice(5)), d={k0,val:{},cats:{},real:{},prev:{},meses:new Set()};
+  const pro=new Map(S.produtos.map(p=>[p.id,p.nome])), cat=new Map(S.categorias.map(c=>[c.id,c.nome]));
+  const poe=(k,x,prev)=>{
+    const li=x.tipo==='R'?'rec':cgDe(x), l=x.lanc||x, prod=pro.get(l.prodId), cn=cat.get(x.catId);
+    const c=x.tipo==='D'?(cn||'Sem categoria'):x.premissa?x.desc:prod||(cn&&!/^recebimentos de clientes|^vendas via/i.test(cn)?cn:'Clientes sem produto definido');
+    const a=d.cats[li]||(d.cats[li]={}), b=a[c]||(a[c]={}), y=b[k]||(b[k]={v:0,ls:[]});
+    y.v+=x.valor;y.ls.push({data:prev?x.venc:anData(x),valor:x.valor,desc:x.desc,tipo:x.tipo,prev,id:x.id&&(prev?x.lanc:x)?x.id:null});
+    const w=prev?d.prev:d.real;(w[k]=w[k]||{R:0,D:0})[x.tipo]+=x.valor;
+    (d.val[li]=d.val[li]||{})[k]=(d.val[li][k]||0)+x.valor;d.meses.add(k)};
+  S.lancs.forEach(l=>{if(l.status==='R')poe(mesKey(anData(l)),l,false)});
+  /* o previsto usa os mesmos eventos do Fluxo de caixa */
+  pjCalcular({...pjCfg(),meses:N},false).ev.forEach(e=>{if(e.conta)poe(mesKey(e.data),e,true)});
+  const v=(li,k)=>(d.val[li]||{})[k]||0;
+  d.v=(li,k)=>li==='liq'?v('rec',k)-v('imp',k):li==='op'?d.v('liq',k)-['equipe','rep','trafego','mkt','soft','oper','edu','class'].reduce((a,g)=>a+v(g,k),0):li==='fim'?d.v('op',k)-v('socios',k)-v('inv',k):v(li,k);
+  d.s=(li,ks)=>ks.reduce((a,k)=>a+d.v(li,k),0);
+  d.anos=[...new Set([...d.meses].map(k=>k.slice(0,4)))].sort();
+  return d;
+}
+const drStatus=(d,k)=>k<d.k0?'':k===d.k0?'em andamento':'previsto';
+const drCats=(d,li,ks)=>Object.entries(d.cats[li]||{}).map(([n,m])=>({n,m,t:ks.reduce((a,k)=>a+(m[k]?m[k].v:0),0)})).filter(x=>x.t).sort((a,b)=>b.t-a.t);
+function renderDre(){
+  const el=$('#dreBox');if(!el)return;
+  const d=dr.d=drDados();if(!d.anos.length){el.innerHTML='<div class="card"><div class="empty">Ainda não há lançamentos.</div></div>';return}
+  if(!dr.modo)dr.modo=ehMobile()?'mes':'ano';
+  if(!d.anos.includes(dr.ano))dr.ano=d.k0.slice(0,4);
+  const todos=[...d.meses].sort();if(!todos.includes(dr.mes))dr.mes=todos.includes(d.k0)?d.k0:todos[todos.length-1];
+  const topo=`<div class="an-topo cg-topo"><div class="an-sec">Resultado mês a mês<small>Conta pelo dinheiro que entrou e saiu da conta, igual ao extrato. Toque em uma linha para abrir e no valor para ver os lançamentos.</small></div>
+    <div class="seg">${[['mes','Um mês'],['ano','Todos os meses']].map(b=>`<button class="${dr.modo===b[0]?'on':''}" onclick="drSet('modo','${b[0]}')">${b[1]}</button>`).join('')}</div></div>`;
+  el.innerHTML=`<div class="card fx-card">${topo}${dr.modo==='mes'?drMesHtml(d,todos):drAnoHtml(d)}</div>`;
+  const t=$('#dreTab');if(t)t.onclick=e=>{const td=e.target.closest('td.cl');if(td)drLista(td.dataset.l,td.dataset.c||null,td.dataset.k||null)};
+}
+function drNota(d,ks){
+  const R=d.real[d.k0]||{R:0,D:0}, P=d.prev[d.k0]||{R:0,D:0}, n=[];
+  if(ks.includes(d.k0)&&(P.R||P.D))n.push(`${mesLabelLong(d.k0).split(' ')[0]} ainda não terminou: já entraram ${fmt(R.R)} e saíram ${fmt(R.D)}; faltam entrar ${fmt(P.R)} e sair ${fmt(P.D)}, contando o que está atrasado há até 15 dias.`);
+  if(ks.some(k=>k>d.k0))n.push('O previsto soma os contratos já assinados e as despesas fixas, sem nenhuma venda nova. Por isso a receita cai nos meses mais distantes, quando os contratos terminam.');
+  return n.length?`<p class="cg-obs dr-obs">${n.map(x=>x[0].toUpperCase()+x.slice(1)).join('<br>')}</p>`:'';
+}
+function drMesHtml(d,todos){
+  const k=dr.mes, i=todos.indexOf(k), ant=i>0?todos[i-1]:null, rec=d.v('rec',k), recA=ant?d.v('rec',ant):0, st=drStatus(d,k);
+  const sinal=(L,v)=>L.t?(v<0?'neg':L.k==='op'||L.k==='fim'?'pos':''):'';
+  const lin=(L)=>{const v=d.v(L.k,k), va=ant?d.v(L.k,ant):0;if(!v&&!va&&!L.t)return '';
+    const cs=L.k==='liq'||L.k==='op'||L.k==='fim'?[]:drCats(d,L.k,[k]), ab=dr.ab.has(L.k)&&cs.length;
+    const cel=(v,r)=>`<td>${cgPct(v,r)}</td>`;
+    return `<tr class="${L.t?(cs.length?'dr-t pc-g':'dr-t'):'pc-g'} ${ab?'open':''}"><th scope="row">${cs.length?`<button aria-expanded="${!!ab}" onclick="drAbre('${L.k}')"><i class="fx-chev"></i>${esc(L.nome)}</button>`:L.t?esc(L.nome):`<span class="dr-sb">${esc(L.nome)}</span>`}</th><td class="${sinal(L,v)}${cs.length?' cl':''}" data-l="${L.k}" data-k="${k}">${L.t||!v?fmt(v):'−'+fmt(v)}</td>${cel(v,rec)}<td class="dr-ant">${ant?(L.t||!va?fmt(va):'−'+fmt(va)):'·'}</td><td class="dr-ant">${ant?cgPct(va,recA):'·'}</td></tr>`+
+    (ab?cs.map(c=>{const y=ant&&c.m[ant]?c.m[ant].v:0;return `<tr class="pc-i"><th scope="row">${esc(c.n)}</th><td class="cl" data-l="${L.k}" data-c="${esc(c.n)}" data-k="${k}">${fmt(c.t)}</td>${cel(c.t,rec)}<td class="dr-ant">${ant?fmt(y):'·'}</td><td class="dr-ant">${ant?cgPct(y,recA):'·'}</td></tr>`}).join(''):'')};
+  const nome=x=>mesLabelLong(x), op=d.v('op',k), fim=d.v('fim',k);
+  return `<div class="dr-nav"><button class="icon-btn" aria-label="Mês anterior" ${ant?'':'disabled'} onclick="drSet('mes','${ant||k}')">‹</button>
+      <select class="cg-sel" aria-label="Mês" onchange="drSet('mes',this.value)">${todos.map(x=>`<option value="${x}"${x===k?' selected':''}>${esc(nome(x))}${x>d.k0?' (prev.)':x===d.k0?' (parcial)':''}</option>`).join('')}</select>
+      <button class="icon-btn" aria-label="Próximo mês" ${todos[i+1]?'':'disabled'} onclick="drSet('mes','${todos[i+1]||k}')">›</button></div>
+    <p class="an-frase dr-frase">${st==='previsto'?'A operação deve gerar':st?'Com o que ainda falta, a operação deve gerar':'A operação gerou'} <b>${fmt(op)}</b>${rec?` (${cgPct(op,rec)} da receita)`:''}. Depois das retiradas e dos investimentos, ${fim>=0?(st?'devem sobrar':'sobraram'):(st?'devem faltar':'faltaram')} <b class="${fim>=0?'pos':'neg'}">${fmt(Math.abs(fim))}</b>.</p>
+    <div class="pc-wrap" id="dreTab"><table class="pc dr-m"><thead><tr><th></th><th scope="col">${esc(pjMes(k))}</th><th scope="col">% da receita</th><th scope="col" class="dr-ant">${ant?esc(pjMes(ant)):''}</th><th scope="col" class="dr-ant">% da receita</th></tr></thead><tbody>${DR_L.map(lin).join('')}</tbody></table></div>${drNota(d,[k])}`;
+}
+function drAnoHtml(d){
+  const ks=[...Array(12)].map((_,i)=>dr.ano+'-'+String(i+1).padStart(2,'0')), tem=ks.map(k=>d.meses.has(k)), pc=dr.base==='P';
+  const cel=(v,k,den,cls,at)=>`<td class="${cls}"${at||''}>${pc?(!den?'<i>·</i>':!v?'<i>0</i>':Math.abs(v/den)<.005?'<i>&lt;1%</i>':(v<0?'−':'')+Math.abs(Math.round(v/den*100))+'%'):anN(v)}</td>`;
+  const prev=k=>k>d.k0?' dr-p':'', recT=d.s('rec',ks);
+  const linha=L=>{const calc=['liq','op','fim'].includes(L.k), tot=d.s(L.k,ks);if(!L.t&&!ks.some(k=>d.v(L.k,k)))return '';
+    const cs=calc?[]:drCats(d,L.k,ks), ab=dr.ab.has(L.k)&&cs.length, cor=v=>calc&&L.k!=='liq'?(v>=0?' pos':' neg'):'';
+    return `<tr class="${L.t?(cs.length?'dr-t pc-g':'dr-t'):'pc-g'} ${ab?'open':''}"><th scope="row">${cs.length?`<button aria-expanded="${!!ab}" onclick="drAbre('${L.k}')"><i class="fx-chev"></i>${esc(L.nome)}</button>`:esc(L.nome)}</th>${ks.map((k,i)=>tem[i]?cel(d.v(L.k,k),k,d.v('rec',k),(cs.length&&d.v(L.k,k)?'cl':'')+prev(k)+cor(d.v(L.k,k)),` data-l="${L.k}" data-k="${k}"`):'<td><i>·</i></td>').join('')}${cel(tot,'',recT,'tt'+cor(tot))}</tr>`+
+    (ab?cs.map(c=>`<tr class="pc-i"><th scope="row">${esc(c.n)}</th>${ks.map((k,i)=>{const v=c.m[k]?c.m[k].v:0;return tem[i]?cel(v,k,d.v('rec',k),(v?'cl':'')+prev(k),` data-l="${L.k}" data-c="${esc(c.n)}" data-k="${k}"`):'<td><i>·</i></td>'}).join('')}${cel(c.t,'',recT,'tt')}</tr>`).join(''):'')};
+  return `<div class="dr-nav"><div class="seg">${d.anos.map(a=>`<button class="${a===dr.ano?'on':''}" onclick="drSet('ano','${a}')">${a}</button>`).join('')}</div>
+      <div class="seg">${[['V','R$'],['P','% da receita']].map(b=>`<button class="${dr.base===b[0]?'on':''}" onclick="drSet('base','${b[0]}')">${b[1]}</button>`).join('')}</div></div>
+    <div class="pc-wrap" id="dreTab"><table class="pc dr-a"><thead><tr><th></th>${ks.map(k=>`<th scope="col" class="${prev(k)}">${esc(pjMes(k).split('/')[0])}${k>=d.k0?`<small>${k===d.k0?'parcial':'previsto'}</small>`:''}</th>`).join('')}<th scope="col">Ano</th></tr></thead><tbody>${DR_L.map(linha).join('')}</tbody></table></div>${drNota(d,ks)}`;
+}
+const drRe=()=>{const x=$('#dreTab')?.scrollLeft||0;renderDre();if($('#dreTab'))$('#dreTab').scrollLeft=x};
+window.drSet=(c,v)=>{dr[c]=v;drRe()};
+window.drAbre=k=>{dr.ab.has(k)?dr.ab.delete(k):dr.ab.add(k);drRe()};
+window.drLista=(li,c,k)=>{
+  const L=DR_L.find(x=>x.k===li), ls=Object.entries(dr.d.cats[li]||{}).filter(([n])=>!c||n===c).flatMap(([,m])=>m[k]?m[k].ls:[]).sort((a,b)=>a.data.localeCompare(b.data));
+  if(!ls.length)return;
+  acoesSheet({titulo:(c||L.nome)+' · '+mesLabelLong(k),sub:`${ls.length} ${ls.length===1?'lançamento':'lançamentos'} · ${fmt(ls.reduce((a,l)=>a+l.valor,0))}`,
+    itens:ls.map(l=>({t:`${fmtData(l.data)} · ${fmt(l.valor)}${l.prev?' · previsto':''}`,sub:l.desc,ico:l.tipo==='R'?icoUp:icoDown,fn:()=>l.id&&setTimeout(()=>lancAcoes(l.id),60)}))});
+  const el=$('#ovAcoes .ac-list');if(el)el.classList.add('an-lista')};
 
 /* ═══════════════ FOLHA DE AÇÕES (toque no lançamento) ═══════════════ */
 function acoesSheet(o){
@@ -4515,6 +4613,7 @@ function render(){
   if(viewAtual==='dash')renderDash();
   else if(viewAtual==='proj')renderProj();
   else if(viewAtual==='ano')renderAno();
+  else if(viewAtual==='dre')renderDre();
   else if(viewAtual==='lanc')renderLanc();
   else if(viewAtual==='cobranca')renderCobranca();
   else if(viewAtual==='fixas')renderFixas();
@@ -4522,7 +4621,7 @@ function render(){
   else if(viewAtual==='cartoes')renderCartoes();
   else if(viewAtual==='cad')renderCad();
 }
-window.addEventListener('resize',debounce(()=>{if(viewAtual==='dash'){renderFluxo();renderAcum()}else if(viewAtual==='proj')renderProj();else if(viewAtual==='ano')renderAno()},220));
+window.addEventListener('resize',debounce(()=>{if(viewAtual==='dash'){renderFluxo();renderAcum()}else if(viewAtual==='proj')renderProj();else if(viewAtual==='ano')renderAno();else if(viewAtual==='dre')drRe()},220));
 window.goView=goView;
 window.addEventListener('resize',()=>{const v=$('#viewTitle').dataset.v;if(v)$('#viewTitle').textContent=(ehMobile()?TITULOS_MOB:TITULOS)[v]});
 /* botão + esconde ao rolar para baixo e volta ao rolar para cima (não cobre valores) */
