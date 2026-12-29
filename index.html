@@ -4399,12 +4399,18 @@ function cgPainel(ls){
 /* ═══════════════ DRE (mês a mês, realizado e previsto) ═══════════════ */
 const dr={modo:null,ano:null,mes:null,base:'V',ab:new Set()};
 const DR_L=[['rec','Receita','t'],['imp','Impostos','g'],['liq','Receita líquida','t'],['equipe',0,'g'],['rep',0,'g'],['trafego',0,'g'],['mkt',0,'g'],['soft',0,'g'],['oper',0,'g'],['edu',0,'g'],['class',0,'g'],['op','Resultado da operação','t'],['socios',0,'g'],['inv',0,'g'],['fim','Resultado final','t']].map(x=>({k:x[0],nome:x[1]||cgNome(x[0]),t:x[2]==='t'}));
+/* mão de obra: um item por pessoa, com o nome que está no lançamento */
+function drPessoa(desc){
+  const d=String(desc||'').trim();if(/^comiss/i.test(d))return d;
+  const n=d.replace(/^repasse\s+/i,'').split(' · ')[0].replace(/^[\d.\/-]{8,}\s+/,'').replace(/\s+\d{6,14}$/,'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+/g,' ').trim();
+  return n?(n===n.toUpperCase()?fxTitulo(n):n):'Sem nome';
+}
 function drDados(){
   const h=hoje(), k0=mesKey(h), N=Math.min(24,25-+k0.slice(5)), d={k0,val:{},cats:{},real:{},prev:{},meses:new Set()};
   const pro=new Map(S.produtos.map(p=>[p.id,p.nome])), cat=new Map(S.categorias.map(c=>[c.id,c.nome]));
   const poe=(k,x,prev)=>{
     const li=x.tipo==='R'?'rec':cgDe(x), l=x.lanc||x, prod=pro.get(l.prodId), cn=cat.get(x.catId);
-    const c=x.tipo==='D'?(cn||'Sem categoria'):x.premissa?x.desc:prod||(cn&&!/^recebimentos de clientes|^vendas via/i.test(cn)?cn:'Clientes sem produto definido');
+    const c=x.tipo==='D'?((li==='equipe'||li==='rep')&&x.catId!=='c28-enc'?drPessoa(x.desc):cn||'Sem categoria'):x.premissa?x.desc:prod||(cn&&!/^recebimentos de clientes|^vendas via/i.test(cn)?cn:'Clientes sem produto definido');
     const a=d.cats[li]||(d.cats[li]={}), b=a[c]||(a[c]={}), y=b[k]||(b[k]={v:0,ls:[]});
     y.v+=x.valor;y.ls.push({rev:!prev&&!!x.revisar,data:prev?x.venc:anData(x),valor:x.valor,desc:x.desc,tipo:x.tipo,prev,id:x.id&&(prev?x.lanc:x)?x.id:null});
     const w=prev?d.prev:d.real;(w[k]=w[k]||{R:0,D:0})[x.tipo]+=x.valor;
@@ -4480,7 +4486,7 @@ function drPesos(d,ks){
   if(!gs.length)return '';
   const D=gs.reduce((a,g)=>a+g.v,0), mx=Math.max(...gs.map(g=>g.v)), sob=R-D, rev=gs.filter(g=>g.k!=='class').flatMap(g=>g.cs).flatMap(c=>ks.flatMap(k=>c.m[k]?c.m[k].ls:[])).filter(l=>l.rev).reduce((a,l)=>a+l.valor,0);
   const lin=(cls,at,n,b,v,x,y,vc)=>{const t=at?'button':'div';return `<${t} class="cg-r ${cls}" ${at}><span class="cg-n">${n}</span><span class="cg-b">${b}</span><span class="cg-v ${vc||''}">${v}</span><span class="cg-x">${x}</span><span class="cg-y">${y}</span></${t}>`};
-  return `<div class="card fx-card"><div class="an-sec">Peso de cada centro de custo${infoI(['Toque no grupo para abrir as categorias e na categoria para ver os itens.',`Mão de obra inclui FGTS e INSS da equipe. O que entrou já vem sem as taxas de cartão da InfinitePay, Assiny e Kiwify, por isso elas não aparecem como custo.${rev?` ${fmt(rev)} ainda esperam a sua confirmação e podem mudar de grupo.`:''}`],'Como ler os centros de custo')}<small>${esc(dr.modo==='mes'?mesLabelLong(ks[0]):dr.ano+' inteiro')}</small></div>
+  return `<div class="card fx-card"><div class="an-sec">Peso de cada centro de custo${infoI(['Toque no grupo para abrir e no item para ver os lançamentos.',`Mão de obra abre por colaborador. FGTS e INSS ficam em uma linha só, porque a guia é única para a equipe. O que entrou já vem sem as taxas de cartão da InfinitePay, Assiny e Kiwify, por isso elas não aparecem como custo.${rev?` ${fmt(rev)} ainda esperam a sua confirmação e podem mudar de grupo.`:''}`],'Como ler os centros de custo')}<small>${esc(dr.modo==='mes'?mesLabelLong(ks[0]):dr.ano+' inteiro')}</small></div>
     <div class="cg cg-a">${lin('cg-h','','','','Valor','% do que entrou','% do que saiu')}${gs.map(g=>{const ab=dr.ab.has('p|'+g.k);
       return lin('cg-g'+(ab?' open':''),`aria-expanded="${ab}" onclick="drAbre('p|${g.k}')"`,`<i class="fx-chev"></i>${esc(g.nome)}`,`<i style="width:${(g.v/mx*100).toFixed(1)}%"></i>`,fmt(g.v),cgPct(g.v,R),cgPct(g.v,D))+
       (ab?g.cs.map(c=>lin('cg-c',`data-c="${esc(c.n)}" onclick="drItens('${g.k}',this.dataset.c)"`,esc(c.n),'',fmt(c.t),cgPct(c.t,R),cgPct(c.t,D))).join(''):'')}).join('')}
@@ -4533,6 +4539,7 @@ const drMostra=(tit,ls)=>{ls=[...ls].sort((a,b)=>a.data.localeCompare(b.data));
   const el=$('#ovAcoes .ac-list');if(el)el.classList.add('an-lista')};
 window.drItens=(li,cn)=>{const ks=dr.modo==='mes'?[dr.mes]:Object.keys((dr.d.cats[li]||{})[cn]||{}).filter(k=>k.startsWith(dr.ano)), m=(dr.d.cats[li]||{})[cn];if(!m)return;const it={};let t=0;
   ks.flatMap(k=>m[k]?m[k].ls:[]).forEach(l=>{const n=anItem(l), k=norm(n), x=it[k]||(it[k]={n,t:0,ls:[]});x.ls.push(l);x.t+=l.valor;t+=l.valor});
+  if(Object.keys(it).length===1)return drMostra(cn,Object.values(it)[0].ls);
   acoesSheet({titulo:cn,sub:fmt(t),itens:Object.values(it).sort((a,b)=>b.t-a.t).map(x=>({t:x.n,sub:`${fmt(x.t)} · ${x.ls.length} ${x.ls.length===1?'lançamento':'lançamentos'}`,ico:icoDown,fn:()=>setTimeout(()=>drMostra(x.n,x.ls),60)}))});
   const el=$('#ovAcoes .ac-list');if(el)el.classList.add('an-lista')};
 window.drLista=(li,c,k)=>{
