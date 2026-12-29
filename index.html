@@ -817,7 +817,7 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .rl-t th{text-align:left;font-size:10.5px;font-weight:700;color:#5B6478;padding:6px 7px;border-bottom:1.5px solid #1D3573;vertical-align:bottom}.rl-t th small{display:block;font-weight:500;font-size:9px}
 .rl-t td{padding:5px 7px;border-bottom:1px solid #E4E8F1;vertical-align:top}.rl-t .n{text-align:right;white-space:nowrap}.rl-t .f{font-weight:700}
 .rl-t th:first-child,.rl-t td:first-child{padding-left:0}.rl-t th:last-child,.rl-t td:last-child{padding-right:0}
-.rl-t tr.rl-t td{font-weight:800;border-bottom:1.5px solid #1D3573}.rl-t tr.rl-g td{font-weight:700}.rl-t tr.rl-i td{color:#5B6478;font-weight:500}.rl-t tr.rl-i td:first-child{padding-left:14px}
+.rl-t tr.rl-tt td{font-size:1.06em;font-weight:800;border-bottom:1.5px solid #1D3573}.rl-t tr.rl-g td{font-weight:700}.rl-t tr.rl-i td{color:#5B6478;font-weight:500}.rl-t tr.rl-i td:first-child{padding-left:14px}
 .rl-t.rl-p{font-size:10px}.rl-t.rl-p th{font-size:9px;padding:5px 4px}.rl-t.rl-p td{padding:4px}.rl-t.rl-p tr>:first-child{padding-left:0}.rl-t.rl-p tr.rl-i>:first-child{padding-left:10px}.rl-t.rl-p tr>:last-child{padding-right:0}
 .rl-folha .neg{color:#C0362D}.rl-t tbody tr td.z{color:#98A1B5;font-weight:500}.rl-folha footer{margin-top:20px;font-size:10.5px;color:#5B6478}.rl-folha footer p{margin-top:3px;max-width:100ch}.rl-vz{color:#5B6478}
 #relPrint{display:none}body.rl-imp #fab{display:none!important}
@@ -4591,7 +4591,7 @@ function relTodos(d){const m=[...d.meses].sort(), o=[];for(let k=m[0];k<=m[m.len
 /* o relatório é um modelo só; PDF, prévia e Excel saem dele */
 function relMonta(){
   const d=drDados(), ks=relMeses(d), n=ks.length, mult=n>1&&n<=12, R=d.s('rec',ks), k0=d.k0, up=t=>t[0].toUpperCase()+t.slice(1);
-  const M={tipo:rel.tipo,nome:REL_T.find(t=>t[0]===rel.tipo)[1],per:n===1?up(mesLabelLong(ks[0])):up(mesLabelLong(ks[0]))+' a '+mesLabelLong(ks[n-1]),resumo:[],blocos:[],notas:[],larga:false,int:mult&&n>4};
+  const M={tipo:rel.tipo,nome:REL_T.find(t=>t[0]===rel.tipo)[1],per:n===1?up(mesLabelLong(ks[0])):up(mesLabelLong(ks[0]))+' a '+mesLabelLong(ks[n-1]),resumo:[],blocos:[],notas:[],larga:false,int:mult&&n>4&&['dre','pes','rec'].includes(rel.tipo)};
   const sit=k=>k===k0?'parcial':k>k0?'previsto':'';
   const cm=prim=>[{t:prim},...(mult?ks.map(k=>({t:pjMes(k),s:sit(k),f:'m'})):[]),{t:n===1?pjMes(ks[0]):'Total',s:n===1?sit(ks[0]):'',f:'m',b:1},{t:'% da receita',f:'p'}];
   const cv=g=>{const v=ks.map(g), t=v.reduce((a,x)=>a+x,0);return [...(mult?v:[]),t,R?t/R:null]};
@@ -4632,18 +4632,19 @@ function relMonta(){
     const l=todos(Object.keys(d.cats)), E=l.filter(x=>x.tipo==='R').reduce((a,x)=>a+x.valor,0), D=l.filter(x=>x.tipo==='D').reduce((a,x)=>a+x.valor,0);
     M.blocos.push({t:'Lançamentos por data',cols:[{t:'Data',f:'d'},{t:'Descrição'},{t:'Centro de custo'},{t:'Categoria ou nome'},{t:'Situação'},{t:'Entrou',f:'m'},{t:'Saiu',f:'m'}],
       ls:[...l.map(x=>({c:[x.data,x.desc,x.li==='rec'?'Receita':cgNome(x.li),x.c,x.prev?'Previsto':'Realizado',x.tipo==='R'?x.valor:null,x.tipo==='D'?x.valor:null]})),{y:'t',c:[null,'Total de '+l.length+' lançamentos','','','',E,D]}]});
-    M.larga=true;M.int=false;M.resumo=[['Entrou',E],['Saiu',D],['Diferença',E-D]];
+    M.larga=true;M.resumo=[['Entrou',E],['Saiu',D],['Diferença',E-D]];
+    if(l.some(x=>x.prev&&x.data<k0+'-01'))M.notas.push('Conta atrasada que ainda vai ser paga ou recebida entra no mês atual, com o vencimento original.');
   }else{
     const hj=hoje(), ab=S.lancs.filter(l=>l.tipo==='R'&&l.status!=='R').map(l=>({n:anItem(l),d:l.desc,v:l.venc,x:l.valor,o:l.origemAsaas?'Boleto Asaas':'Fora do boleto'})).sort((a,b)=>a.v.localeCompare(b.v)||a.n.localeCompare(b.n));
     const at=ab.filter(l=>l.v<hj), av=ab.filter(l=>l.v>=hj&&ks.includes(mesKey(l.v))), t=x=>x.reduce((a,l)=>a+l.x,0);
     M.blocos.push({t:'Atrasados até hoje',cols:[{t:'Cliente'},{t:'Vencimento',f:'d'},{t:'Dias de atraso',f:'n'},{t:'Cobrança'},{t:'Valor',f:'m',b:1}],ls:at.length?[...at.map(l=>({c:[l.n,l.v,-diasAte(l.v),l.o,l.x]})),{y:'t',c:['Total de '+at.length,null,null,'',t(at)]}]:[]});
     M.blocos.push({t:'A vencer no período',cols:[{t:'Cliente'},{t:'Vencimento',f:'d'},{t:'Cobrança'},{t:'Valor',f:'m',b:1}],ls:av.length?[...av.map(l=>({c:[l.n,l.v,l.o,l.x]})),{y:'t',c:['Total de '+av.length,null,'',t(av)]}]:[]});
-    M.int=false;M.resumo=[['Atrasado',t(at)],['A vencer no período',t(av)],['Total em aberto',t(at)+t(av)]];
+    M.resumo=[['Atrasado',t(at)],['A vencer no período',t(av)],['Total em aberto',t(at)+t(av)]];
     M.notas=['Os atrasados entram todos, de qualquer mês. O período escolhido vale para os valores a vencer.'];
   }
   if(rel.tipo!=='are')M.notas.push('Conta pelo dinheiro que entrou e saiu da conta, na data do pagamento.');
   if(mult&&n>3&&['dre','pes','rec'].includes(rel.tipo))M.larga=true;
-  if(M.int)M.notas.push('Valores em reais, sem centavos. O Excel traz os centavos.');
+  if(M.int)M.notas.push('A tabela mês a mês está sem centavos para caber na página. O Excel traz os centavos.');
   if(n>12&&['dre','pes','rec'].includes(rel.tipo))M.notas.push('Com mais de 12 meses, o relatório mostra só o total. Para ver mês a mês, escolha até 12 meses.');
   const pend=S.lancs.filter(l=>l.status==='R'&&ks.includes(mesKey(anData(l)))&&(l.revisar||!l.catId||/a classificar/i.test((S.categorias.find(c=>c.id===l.catId)||{}).nome||'')));
   if(pend.length&&rel.tipo!=='are')M.notas.push(`${pend.length} ${pend.length===1?'lançamento espera':'lançamentos esperam'} a sua classificação neste período (${fmt(pend.reduce((a,l)=>a+l.valor,0))}) e podem mudar de linha.`);
@@ -4655,7 +4656,7 @@ function relHtml(M){
   const ag=new Date();
   return `<header class="rl-cab"><div><span>Lidera Soluções</span><h1>${esc(M.nome)}</h1><p>${esc(M.per)}</p></div><small>Gerado em ${ag.toLocaleDateString('pt-BR')} às ${ag.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></header>
   <div class="rl-res">${M.resumo.map(x=>`<div><span>${esc(x[0])}</span><b class="${x[1]<0?'neg':''}">${fmt(x[1])}</b>${x[2]&&x[2]!=='·'?`<em>${x[2]} da receita</em>`:''}</div>`).join('')}</div>
-  ${M.blocos.map(b=>`<h2>${esc(b.t)}</h2>${b.ls.length?`<div class="rl-w"><table class="rl-t${M.int&&b.cols.length>8?' rl-p':''}"><thead><tr>${b.cols.map(c=>`<th class="${c.f&&c.f!=='d'?'n':''}">${esc(c.t)}${c.s?`<small>${c.s}</small>`:''}</th>`).join('')}</tr></thead><tbody>${b.ls.map(l=>`<tr class="${l.y?'rl-'+l.y:''}">${l.c.map((v,i)=>{const c=b.cols[i]||{};return `<td class="${c.f&&c.f!=='d'?'n':''}${c.b?' f':''}${c.f==='m'&&v<0?' neg':''}${c.f==='m'&&v!=null&&Math.abs(v)<.005?' z':''}">${relTx(v,c.f,M.int)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="rl-vz">Nada neste período.</p>'}`).join('')}
+  ${M.blocos.map(b=>`<h2>${esc(b.t)}</h2>${b.ls.length?`<div class="rl-w"><table class="rl-t${M.int&&b.cols.length>7?' rl-p':''}"><thead><tr>${b.cols.map(c=>`<th class="${c.f&&c.f!=='d'?'n':''}">${esc(c.t)}${c.s?`<small>${c.s}</small>`:''}</th>`).join('')}</tr></thead><tbody>${b.ls.map(l=>`<tr class="${l.y?'rl-'+(l.y==='t'?'tt':l.y):''}">${l.c.map((v,i)=>{const c=b.cols[i]||{};return `<td class="${c.f&&c.f!=='d'?'n':''}${c.b?' f':''}${c.f==='m'&&v<0?' neg':''}${c.f==='m'&&v!=null&&Math.abs(v)<.005?' z':''}">${relTx(v,c.f,M.int&&b.cols.length>7)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="rl-vz">Nada neste período.</p>'}`).join('')}
   ${M.notas.length?`<footer>${M.notas.map(x=>`<p>${esc(x)}</p>`).join('')}</footer>`:''}`;
 }
 function renderRel(){
