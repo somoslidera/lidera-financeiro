@@ -765,8 +765,6 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .an-ir{float:right;font-size:12.5px}
 .an-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .an-conta{grid-template-columns:repeat(4,1fr)}
-.an-frase{font-size:13.5px;line-height:1.55;color:var(--muted);font-weight:500;padding:6px 0 12px;max-width:76ch}
-.an-frase b{color:var(--ink);font-weight:700}
 .an-graf{position:relative;padding:6px 22px 14px}
 .an-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-lg);border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.6;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
 .an-tip b{display:block;font-weight:800}
@@ -799,16 +797,17 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .cg-c .cg-n{padding-left:22px;font-weight:500;color:var(--muted)}.cg-c .cg-v,.cg-c .cg-x{font-weight:500;color:var(--muted)}
 .cg-h{font-size:11.5px;color:var(--muted);line-height:1.25;padding-top:2px}.cg-h span{font-weight:700!important;white-space:normal}
 .cg-t .cg-n,.cg-t .cg-v{font-weight:800}
-.cg-obs{padding:4px 22px 16px;font-size:12.5px;line-height:1.55;color:var(--muted);max-width:82ch}
 .cg-c .cg-y{font-weight:500}
 .cg-g .cg-n{display:flex;align-items:center;gap:10px;padding-left:2px}.cg-g.open .fx-chev{transform:rotate(45deg)}.cg-g .cg-n{color:var(--ink)}
 .cg-topo{padding-right:22px}.cg-sel{width:auto;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px;color:var(--ink);font-weight:600;font-size:13px}
-@media(max-width:820px){.cg-topo{padding-right:16px}.cg-topo .seg,.cg-sel{margin-left:16px}.cg-topo .an-sec{padding-left:16px}.cg-sel{font-size:16px}.cg-a{padding:6px 16px 8px}.cg-obs{padding:4px 16px 14px}
-  .cg-a .cg-r{grid-template-columns:minmax(0,1fr) 93px 42px 42px;gap:6px;font-size:12px}.cg-a .cg-g .cg-n{gap:8px}.cg-a .cg-b{display:none}.cg-a .cg-h{font-size:10.5px}.cg-a .cg-c .cg-n{padding-left:16px}}
+@media(max-width:820px){.cg-topo{padding-right:16px}.cg-topo .seg,.cg-sel{margin-left:16px}.cg-topo .an-sec{padding-left:16px}.cg-sel{font-size:16px}.cg-a{padding:6px 16px 8px}  .cg-a .cg-r{grid-template-columns:minmax(0,1fr) 93px 42px 42px;gap:6px;font-size:12px}.cg-a .cg-g .cg-n{gap:8px}.cg-a .cg-b{display:none}.cg-a .cg-h{font-size:10.5px}.cg-a .cg-c .cg-n{padding-left:16px}}
 /* DRE */
-.dr-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 22px 4px}.dr-nav>:nth-child(2){margin-left:auto}.dr-qual{display:flex;align-items:center;gap:8px}
+.ii{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;color:var(--muted);background:none;font:700 12px/1 Georgia,'Times New Roman',serif;letter-spacing:0;padding:0;margin:0;cursor:pointer;position:relative;flex:none;vertical-align:-4px}
+.an-sec .ii{margin-left:8px;vertical-align:middle;top:-1px}.ii::after{content:'';position:absolute;inset:-12px}.ii:hover,.ii[aria-expanded=true]{color:var(--navy)}body.dark .ii:hover,body.dark .ii[aria-expanded=true]{color:var(--gold)}
+#iiPop{position:fixed;z-index:150;width:max-content;max-width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:13px 15px;font-size:13px;line-height:1.55;font-weight:500;color:var(--muted);visibility:hidden;opacity:0;transition:opacity .12s}
+#iiPop.on{visibility:visible;opacity:1}#iiPop p{margin:0}#iiPop p+p{margin-top:9px}#iiPop b{color:var(--ink);font-weight:700}#iiPop b.pos{color:var(--green)}#iiPop b.neg{color:var(--red)}
+.dr-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 22px 4px}.dr-nav>:last-child{margin-left:auto}.dr-qual{display:flex;align-items:center;gap:8px}
 .dr-nav .icon-btn{font-size:20px;line-height:1}.dr-nav .icon-btn:disabled{opacity:.3}.dr-nav .cg-sel{margin-left:0}
-.dr-frase{padding:8px 22px 6px}
 .pc tr.dr-t>th:first-child,.pc tr.dr-t>td{font-weight:800;border-bottom:2px solid var(--line);background:var(--bg-2)}
 .pc.dr-a tr.dr-t>td.dr-p{background:var(--bg-2)}
 .pc .dr-p{color:var(--muted)}.pc .dr-p.pos{color:var(--green)}.pc .dr-p.neg{color:var(--red)}
@@ -816,9 +815,8 @@ body.dark .pm-meses button.on{border-bottom-color:var(--gold-soft)}
 .pc.dr-m{max-width:860px}.pc.dr-m .dr-ant{color:var(--muted);font-weight:500}
 .pc.dr-a th,.pc.dr-a td{padding:8px 5px}.pc.dr-a tr>th:first-child{padding-left:22px;min-width:160px}.pc.dr-a tr.pc-i>th:first-child,.pc.dr-m tr.pc-i>th:first-child{padding-left:38px}.pc.dr-a tr>:last-child{padding-right:22px}
 .pc .dr-sb{padding-left:16px;font-weight:700;font-size:12.5px}
-.dr-obs{padding-top:10px}
 #dreBox .cg-topo .an-sec{flex:1;min-width:240px}#dreBox .cg-topo{padding-top:4px}.pc.dr-a{font-size:12px}
-@media(max-width:820px){.dr-nav,.dr-frase{padding-left:16px;padding-right:16px}.pc.dr-m .dr-ant{display:none}.pc.dr-a tr>th:first-child{padding-left:16px;min-width:128px;max-width:140px}.dr-qual{flex:1 1 100%;margin-left:0!important}.dr-nav .cg-sel{flex:1;min-width:0}}
+@media(max-width:820px){.dr-nav{padding-left:16px;padding-right:16px}.pc.dr-m .dr-ant{display:none}.pc.dr-a tr>th:first-child{padding-left:16px;min-width:128px;max-width:140px}.dr-qual{flex:1 1 100%;margin-left:0!important}.dr-nav .cg-sel{flex:1;min-width:0}}
 /* comparação entre meses */
 .pc-hint{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 22px 4px;font-size:12px;color:var(--muted);font-weight:500}
 .pc-wrap{overflow-x:auto;padding-bottom:8px}
@@ -4421,6 +4419,21 @@ function drDados(){
 }
 const drStatus=(d,k)=>k<d.k0?'':k===d.k0?'em andamento':'previsto';
 const drCats=(d,li,ks)=>Object.entries(d.cats[li]||{}).map(([n,m])=>({n,m,t:ks.reduce((a,k)=>a+(m[k]?m[k].v:0),0)})).filter(x=>x.t).sort((a,b)=>b.t-a.t);
+/* ícone "i": o texto abre ao passar o mouse ou tocar */
+const infoI=(ps,rot)=>{ps=[].concat(ps).filter(Boolean);return ps.length?`<button type="button" class="ii" aria-label="${esc(rot||'Mais informações')}" aria-expanded="false" data-ii="${esc(ps.map(x=>`<p>${x}</p>`).join('').replace(/R\$\s/g,'R$$\u00a0'))}">i</button>`:''};
+(()=>{
+  let bt=null, fixo=false;
+  const pop=()=>{let e=$('#iiPop');if(!e){e=document.createElement('div');e.id='iiPop';e.setAttribute('role','tooltip');document.body.appendChild(e)}return e};
+  const fecha=()=>{if(!bt)return;bt.setAttribute('aria-expanded','false');bt.removeAttribute('aria-describedby');bt=null;fixo=false;pop().classList.remove('on')};
+  const abre=(b,f)=>{if(bt!==b)fecha();bt=b;fixo=f;const e=pop();e.innerHTML=b.dataset.ii;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','iiPop');
+    const r=b.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight, m=12;
+    e.style.left=Math.max(m,Math.min(r.left+r.width/2-w/2,innerWidth-w-m))+'px';
+    e.style.top=(r.bottom+8+h>innerHeight-m&&r.top-8-h>m?r.top-8-h:r.bottom+8)+'px';e.classList.add('on')};
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||fixo)return;const b=e.target.closest&&e.target.closest('.ii');if(b){if(b!==bt)abre(b,false)}else fecha()});
+  document.addEventListener('click',e=>{const b=e.target.closest('.ii');if(b){e.stopPropagation();fixo&&b===bt?fecha():abre(b,true)}else if(!e.target.closest('#iiPop'))fecha()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+  document.addEventListener('scroll',fecha,true);addEventListener('resize',fecha);
+})();
 function renderDre(){
   const el=$('#dreBox');if(!el)return;
   const d=dr.d=drDados();if(!d.anos.length){el.innerHTML='<div class="card"><div class="empty">Ainda não há lançamentos.</div></div>';return}
@@ -4428,18 +4441,18 @@ function renderDre(){
   if(!d.anos.includes(dr.ano))dr.ano=d.k0.slice(0,4);
   const todos=[...d.meses].sort();if(!todos.includes(dr.mes))dr.mes=todos.includes(d.k0)?d.k0:todos[todos.length-1];
   const mes=dr.modo==='mes', ks=mes?[dr.mes]:[...Array(12)].map((_,i)=>dr.ano+'-'+String(i+1).padStart(2,'0')), i=todos.indexOf(dr.mes), ant=todos[i-1], pro=todos[i+1];
-  const nav=`<div class="dr-nav"><div class="seg">${[['mes','Um mês'],['ano','Ano inteiro']].map(b=>`<button class="${dr.modo===b[0]?'on':''}" onclick="drSet('modo','${b[0]}')">${b[1]}</button>`).join('')}</div>
+  const sub='Conta pelo dinheiro que entrou e saiu da conta, igual ao extrato. Toque em uma linha para abrir e no valor para ver os lançamentos.';
+  const nav=`<div class="dr-nav"><div class="seg">${[['mes','Um mês'],['ano','Ano inteiro']].map(b=>`<button class="${dr.modo===b[0]?'on':''}" onclick="drSet('modo','${b[0]}')">${b[1]}</button>`).join('')}</div>${infoI(mes?[drFrase(d,dr.mes),...drNota(d,ks),sub]:drFraseAno(d,ks),'Entenda este resultado')}
     ${mes?`<div class="dr-qual"><button class="icon-btn" aria-label="Mês anterior" ${ant?'':'disabled'} onclick="drSet('mes','${ant||dr.mes}')">‹</button>
       <select class="cg-sel" aria-label="Mês" onchange="drSet('mes',this.value)">${todos.map(x=>`<option value="${x}"${x===dr.mes?' selected':''}>${esc(mesLabelLong(x))}${x>d.k0?' (prev.)':x===d.k0?' (parcial)':''}</option>`).join('')}</select>
       <button class="icon-btn" aria-label="Próximo mês" ${pro?'':'disabled'} onclick="drSet('mes','${pro||dr.mes}')">›</button></div>`
     :`<div class="seg">${d.anos.map(a=>`<button class="${a===dr.ano?'on':''}" onclick="drSet('ano','${a}')">${a}</button>`).join('')}</div>`}</div>`;
-  const sub='Conta pelo dinheiro que entrou e saiu da conta, igual ao extrato. Toque em uma linha para abrir e no valor para ver os lançamentos.';
   if(mes)el.innerHTML=`<div class="card fx-card">${nav}${drMesHtml(d,todos)}</div>${drPesos(d,ks)}`;
   else{
     const conf=anConfere(anDados(dr.ano)), pend=anFalta(dr.ano);
     el.innerHTML=`<div class="card fx-card">${nav}${drResumo(d,ks,conf)}</div>
       ${pend.length?`<div class="card fx-card"><button class="an-class" onclick="anPend()"><span>Falta a sua classificação<small>${pend.length} ${pend.length===1?'lançamento':'lançamentos'} que só você sabe dizer o que ${pend.length===1?'é':'são'}. Toque para ver e corrigir.</small></span><b>${fmt(pend.reduce((a,l)=>a+l.valor,0))}</b></button></div>`:''}
-      <div class="card fx-card"><div class="an-topo cg-topo"><div class="an-sec">DRE de ${dr.ano}, mês a mês<small>${sub}</small></div>
+      <div class="card fx-card"><div class="an-topo cg-topo"><div class="an-sec">DRE de ${dr.ano}, mês a mês${infoI([sub,...drNota(d,ks)],'Como ler esta tabela')}</div>
         <div class="seg">${[['V','R$'],['P','% da receita']].map(b=>`<button class="${dr.base===b[0]?'on':''}" onclick="drSet('base','${b[0]}')">${b[1]}</button>`).join('')}</div></div>${drAnoHtml(d,ks)}</div>
       ${drPesos(d,ks)}${drConfHtml(d,ks,conf)}`;
     const R=ks.map(k=>d.v('rec',k));
@@ -4447,13 +4460,16 @@ function renderDre(){
   }
   const t=$('#dreTab');if(t)t.onclick=e=>{const td=e.target.closest('td.cl');if(td)drLista(td.dataset.l,td.dataset.c||null,td.dataset.k||null)};
 }
-function drResumo(d,ks,conf){
-  const at=ks.filter(k=>d.meses.has(k)), n=at.length||1, R=d.s('rec',ks), F=d.s('fim',ks), D=R-F, fut=ks[0]>d.k0, ult=conf[conf.length-1], fim=ks[11];
+function drFraseAno(d,ks){
+  const at=ks.filter(k=>d.meses.has(k)), n=at.length||1, R=d.s('rec',ks), F=d.s('fim',ks), D=R-F, fut=ks[0]>d.k0, op=d.s('op',ks), P=ks.includes(d.k0)&&d.prev[d.k0];
   const nome=k=>mesLabelLong(k).split(' ')[0].toLowerCase(), mel=at.reduce((a,k)=>d.v('fim',k)>d.v('fim',a)?k:a,at[0]), pio=at.reduce((a,k)=>d.v('fim',k)<d.v('fim',a)?k:a,at[0]);
-  const neg=at.filter(k=>d.v('fim',k)<0), zer=at.find(k=>d.saldo[k]<0), op=d.s('op',ks), P=ks.includes(d.k0)&&d.prev[d.k0];
+  const neg=at.filter(k=>d.v('fim',k)<0), zer=at.find(k=>d.saldo[k]<0);
+  return `A operação ${fut?'deve gerar':'gerou'} <b>${fmt(op)}</b>${R?` (${cgPct(op,R)} da receita)`:''} antes das retiradas e dos investimentos. ${fut?(neg.length?`Sem vendas novas, o dinheiro que entra deixa de cobrir o que sai em <b>${nome(neg[0])}</b>${zer?` e o saldo da conta acaba em <b>${nome(zer)}</b>`:''}.`:'Todos os meses fecham no azul.'):`Em média ${`entraram ${fmt(R/n)} e saíram ${fmt(D/n)}`} por mês. O melhor mês foi <b>${nome(mel)}</b> (${fmt(d.v('fim',mel))}) e o pior foi <b>${nome(pio)}</b> (${fmt(d.v('fim',pio))})${neg.length?`; ${neg.length} ${neg.length===1?'mês fechou':'meses fecharam'} no vermelho`:''}.${P?` Os totais já somam o que falta de ${nome(d.k0)}: ${fmt(P.R)} a entrar e ${fmt(P.D)} a sair.`:''}`}`;
+}
+function drResumo(d,ks,conf){
+  const n=ks.filter(k=>d.meses.has(k)).length||1, R=d.s('rec',ks), F=d.s('fim',ks), D=R-F, fut=ks[0]>d.k0, ult=conf[conf.length-1], fim=ks[11], nome=k=>mesLabelLong(k).split(' ')[0].toLowerCase();
   const cx=(t,v,c)=>`<div><span>${t}</span><b class="${c||''}">${fmt(v)}</b></div>`;
-  return `<div class="pm-res"><div class="pm-conta an-conta">${cx(fut?'Deve entrar':'Entrou',R,'pos')}${cx(fut?'Deve sair':'Saiu',D,'neg')}${cx(F>=0?(fut?'Deve sobrar':'Sobrou'):(fut?'Deve faltar':'Faltou'),fut||F<0?Math.abs(F):F,F>=0?'pos':'neg')}${fut?cx('Saldo previsto em '+nome(fim),d.saldo[fim]||0,(d.saldo[fim]||0)<0?'neg':''):ult?cx(ult.k===d.k0?'Nubank no último extrato':'Nubank no fim de '+nome(ult.k),ult.b):cx('Média por mês',F/n)}</div>
-    <p class="an-frase">A operação ${fut?'deve gerar':'gerou'} <b>${fmt(op)}</b>${R?` (${cgPct(op,R)} da receita)`:''} antes das retiradas e dos investimentos. ${fut?(neg.length?`Sem vendas novas, o dinheiro que entra deixa de cobrir o que sai em <b>${nome(neg[0])}</b>${zer?` e o saldo da conta acaba em <b>${nome(zer)}</b>`:''}.`:'Todos os meses fecham no azul.'):`Em média ${`entraram ${fmt(R/n)} e saíram ${fmt(D/n)}`} por mês. O melhor mês foi <b>${nome(mel)}</b> (${fmt(d.v('fim',mel))}) e o pior foi <b>${nome(pio)}</b> (${fmt(d.v('fim',pio))})${neg.length?`; ${neg.length} ${neg.length===1?'mês fechou':'meses fecharam'} no vermelho`:''}.${P?` Os totais já somam o que falta de ${nome(d.k0)}: ${fmt(P.R)} a entrar e ${fmt(P.D)} a sair.`:''}`}</p></div>
+  return `<div class="pm-res"><div class="pm-conta an-conta">${cx(fut?'Deve entrar':'Entrou',R,'pos')}${cx(fut?'Deve sair':'Saiu',D,'neg')}${cx(F>=0?(fut?'Deve sobrar':'Sobrou'):(fut?'Deve faltar':'Faltou'),fut||F<0?Math.abs(F):F,F>=0?'pos':'neg')}${fut?cx('Saldo previsto em '+nome(fim),d.saldo[fim]||0,(d.saldo[fim]||0)<0?'neg':''):ult?cx(ult.k===d.k0?'Nubank no último extrato':'Nubank no fim de '+nome(ult.k),ult.b):cx('Média por mês',F/n)}</div></div>
     <div class="an-graf" id="anGraf"></div>`;
 }
 /* quanto cada centro de custo pesa no período */
@@ -4462,18 +4478,17 @@ function drPesos(d,ks){
   if(!gs.length)return '';
   const D=gs.reduce((a,g)=>a+g.v,0), mx=Math.max(...gs.map(g=>g.v)), sob=R-D, rev=gs.filter(g=>g.k!=='class').flatMap(g=>g.cs).flatMap(c=>ks.flatMap(k=>c.m[k]?c.m[k].ls:[])).filter(l=>l.rev).reduce((a,l)=>a+l.valor,0);
   const lin=(cls,at,n,b,v,x,y,vc)=>{const t=at?'button':'div';return `<${t} class="cg-r ${cls}" ${at}><span class="cg-n">${n}</span><span class="cg-b">${b}</span><span class="cg-v ${vc||''}">${v}</span><span class="cg-x">${x}</span><span class="cg-y">${y}</span></${t}>`};
-  return `<div class="card fx-card"><div class="an-sec">Peso de cada centro de custo<small>${esc(dr.modo==='mes'?mesLabelLong(ks[0]):dr.ano+' inteiro')}. Toque no grupo para abrir as categorias e na categoria para ver os itens.</small></div>
+  return `<div class="card fx-card"><div class="an-sec">Peso de cada centro de custo${infoI(['Toque no grupo para abrir as categorias e na categoria para ver os itens.',`Mão de obra inclui FGTS e INSS da equipe. O que entrou já vem sem as taxas de cartão da InfinitePay, Assiny e Kiwify, por isso elas não aparecem como custo.${rev?` ${fmt(rev)} ainda esperam a sua confirmação e podem mudar de grupo.`:''}`],'Como ler os centros de custo')}<small>${esc(dr.modo==='mes'?mesLabelLong(ks[0]):dr.ano+' inteiro')}</small></div>
     <div class="cg cg-a">${lin('cg-h','','','','Valor','% do que entrou','% do que saiu')}${gs.map(g=>{const ab=dr.ab.has('p|'+g.k);
       return lin('cg-g'+(ab?' open':''),`aria-expanded="${ab}" onclick="drAbre('p|${g.k}')"`,`<i class="fx-chev"></i>${esc(g.nome)}`,`<i style="width:${(g.v/mx*100).toFixed(1)}%"></i>`,fmt(g.v),cgPct(g.v,R),cgPct(g.v,D))+
       (ab?g.cs.map(c=>lin('cg-c',`data-c="${esc(c.n)}" onclick="drItens('${g.k}',this.dataset.c)"`,esc(c.n),'',fmt(c.t),cgPct(c.t,R),cgPct(c.t,D))).join(''):'')}).join('')}
-      ${lin('cg-t','','Total que saiu','',fmt(D),cgPct(D,R),'100%')}${lin('cg-t','',sob>=0?'Sobrou':'Faltou','',fmt(sob),cgPct(sob,R),'',sob>=0?'pos':'neg')}</div>
-    <p class="cg-obs">Mão de obra inclui FGTS e INSS da equipe. O que entrou já vem sem as taxas de cartão da InfinitePay, Assiny e Kiwify, por isso elas não aparecem como custo.${rev?` ${fmt(rev)} ainda esperam a sua confirmação e podem mudar de grupo.`:''}</p></div>`;
+      ${lin('cg-t','','Total que saiu','',fmt(D),cgPct(D,R),'100%')}${lin('cg-t','',sob>=0?'Sobrou':'Faltou','',fmt(sob),cgPct(sob,R),'',sob>=0?'pos':'neg')}</div></div>`;
 }
 function drConfHtml(d,ks,conf){
   if(!conf.length)return '';
   const ruins=conf.filter(c=>Math.abs(c.dif)>=.1), so=ruins.length===1&&ruins[0].k===d.k0;
   const lin=(t,f,cls)=>`<tr class="${cls||''}"><th scope="row">${t}</th>${ks.map(k=>{const c=conf.find(x=>x.k===k);return `<td>${c?f(c):'<i>·</i>'}</td>`}).join('')}</tr>`;
-  return `<div class="card fx-card"><div class="an-sec">Conferência com o Nubank<small>${!ruins.length?`<b class="an-ok">✓ Os ${conf.length} meses batem com o extrato.</b> Se alguém mudar um lançamento já conferido, a diferença aparece aqui.`:so?`<b class="an-ok">✓ Os meses encerrados batem com o extrato.</b> A diferença do mês atual é o que entrou ou saiu depois do último extrato lido.`:`<b class="an-dif">Há diferença em ${ruins.length} ${ruins.length===1?'mês':'meses'}.</b> Algum lançamento foi alterado ou incluído depois da conferência.`}</small></div>
+  return `<div class="card fx-card"><div class="an-sec">Conferência com o Nubank${infoI(!ruins.length?'Se alguém mudar um lançamento já conferido, a diferença aparece aqui.':so?'A diferença do mês atual é o que entrou ou saiu depois do último extrato lido.':'Algum lançamento foi alterado ou incluído depois da conferência.','Como funciona a conferência')}<small>${!ruins.length?`<b class="an-ok">✓ Os ${conf.length} meses batem com o extrato.</b>`:so?`<b class="an-ok">✓ Os meses encerrados batem com o extrato.</b>`:`<b class="an-dif">Há diferença em ${ruins.length} ${ruins.length===1?'mês':'meses'}.</b>`}</small></div>
     <div class="pc-wrap"><table class="pc an-cf"><thead><tr><th></th>${ks.map(k=>`<th scope="col">${esc(pjMes(k).split('/')[0])}</th>`).join('')}</tr></thead><tbody>
       ${lin('Saldo no começo',c=>anN(c.ini))}${lin('+ Entrou',c=>anN(c.R))}${lin('− Saiu',c=>anN(c.D))}${lin('± Não é receita nem despesa',c=>c.n.length?`<button class="pm-link" onclick="anNeutros('${c.k}')">${anN(c.n.reduce((a,x)=>a+x[0],0))}</button>`:'<i>0</i>')}
       ${lin('Saldo no extrato',c=>anN(c.b),'pc-res')}${lin('Diferença',c=>Math.abs(c.dif)<.1?'<b class="an-ok">✓</b>':`<b class="${c.k===d.k0?'':'an-dif'}">${anN(c.dif)}</b>`)}</tbody></table></div></div>`;
@@ -4482,19 +4497,20 @@ function drNota(d,ks){
   const R=d.real[d.k0]||{R:0,D:0}, P=d.prev[d.k0]||{R:0,D:0}, n=[];
   if(ks.includes(d.k0)&&(P.R||P.D))n.push(`${mesLabelLong(d.k0).split(' ')[0]} ainda não terminou: já entraram ${fmt(R.R)} e saíram ${fmt(R.D)}; faltam entrar ${fmt(P.R)} e sair ${fmt(P.D)}, contando o que está atrasado há até 15 dias.`);
   if(ks.some(k=>k>d.k0))n.push('O previsto soma os contratos já assinados e as despesas fixas, sem nenhuma venda nova. Por isso a receita cai nos meses mais distantes, quando os contratos terminam.');
-  return n.length?`<p class="cg-obs dr-obs">${n.map(x=>x[0].toUpperCase()+x.slice(1)).join('<br>')}</p>`:'';
+  return n.map(x=>x[0].toUpperCase()+x.slice(1));
+}
+function drFrase(d,k){const op=d.v('op',k), fim=d.v('fim',k), rec=d.v('rec',k), st=drStatus(d,k);
+  return `${st==='previsto'?'A operação deve gerar':st?'Com o que ainda falta, a operação deve gerar':'A operação gerou'} <b>${fmt(op)}</b>${rec?` (${cgPct(op,rec)} da receita)`:''}. Depois das retiradas e dos investimentos, ${fim>=0?(st?'devem sobrar':'sobraram'):(st?'devem faltar':'faltaram')} <b class="${fim>=0?'pos':'neg'}">${fmt(Math.abs(fim))}</b>.`;
 }
 function drMesHtml(d,todos){
-  const k=dr.mes, i=todos.indexOf(k), ant=i>0?todos[i-1]:null, rec=d.v('rec',k), recA=ant?d.v('rec',ant):0, st=drStatus(d,k);
+  const k=dr.mes, i=todos.indexOf(k), ant=i>0?todos[i-1]:null, rec=d.v('rec',k), recA=ant?d.v('rec',ant):0;
   const sinal=(L,v)=>L.t?(v<0?'neg':L.k==='op'||L.k==='fim'?'pos':''):'';
   const lin=(L)=>{const v=d.v(L.k,k), va=ant?d.v(L.k,ant):0;if(!v&&!va&&!L.t)return '';
     const cs=L.k==='liq'||L.k==='op'||L.k==='fim'?[]:drCats(d,L.k,[k]), ab=dr.ab.has(L.k)&&cs.length;
     const cel=(v,r)=>`<td>${cgPct(v,r)}</td>`;
     return `<tr class="${L.t?(cs.length?'dr-t pc-g':'dr-t'):'pc-g'} ${ab?'open':''}"><th scope="row">${cs.length?`<button aria-expanded="${!!ab}" onclick="drAbre('${L.k}')"><i class="fx-chev"></i>${esc(L.nome)}</button>`:L.t?esc(L.nome):`<span class="dr-sb">${esc(L.nome)}</span>`}</th><td class="${sinal(L,v)}${cs.length?' cl':''}" data-l="${L.k}" data-k="${k}">${L.t||!v?fmt(v):'−'+fmt(v)}</td>${cel(v,rec)}<td class="dr-ant">${ant?(L.t||!va?fmt(va):'−'+fmt(va)):'·'}</td><td class="dr-ant">${ant?cgPct(va,recA):'·'}</td></tr>`+
     (ab?cs.map(c=>{const y=ant&&c.m[ant]?c.m[ant].v:0;return `<tr class="pc-i"><th scope="row">${esc(c.n)}</th><td class="cl" data-l="${L.k}" data-c="${esc(c.n)}" data-k="${k}">${fmt(c.t)}</td>${cel(c.t,rec)}<td class="dr-ant">${ant?fmt(y):'·'}</td><td class="dr-ant">${ant?cgPct(y,recA):'·'}</td></tr>`}).join(''):'')};
-  const op=d.v('op',k), fim=d.v('fim',k);
-  return `<p class="an-frase dr-frase">${st==='previsto'?'A operação deve gerar':st?'Com o que ainda falta, a operação deve gerar':'A operação gerou'} <b>${fmt(op)}</b>${rec?` (${cgPct(op,rec)} da receita)`:''}. Depois das retiradas e dos investimentos, ${fim>=0?(st?'devem sobrar':'sobraram'):(st?'devem faltar':'faltaram')} <b class="${fim>=0?'pos':'neg'}">${fmt(Math.abs(fim))}</b>.</p>
-    <div class="pc-wrap" id="dreTab"><table class="pc dr-m"><thead><tr><th></th><th scope="col">${esc(pjMes(k))}</th><th scope="col">% da receita</th><th scope="col" class="dr-ant">${ant?esc(pjMes(ant)):''}</th><th scope="col" class="dr-ant">% da receita</th></tr></thead><tbody>${DR_L.map(lin).join('')}</tbody></table></div>${drNota(d,[k])}`;
+  return `<div class="pc-wrap" id="dreTab"><table class="pc dr-m"><thead><tr><th></th><th scope="col">${esc(pjMes(k))}</th><th scope="col">% da receita</th><th scope="col" class="dr-ant">${ant?esc(pjMes(ant)):''}</th><th scope="col" class="dr-ant">% da receita</th></tr></thead><tbody>${DR_L.map(lin).join('')}</tbody></table></div>`;
 }
 function drAnoHtml(d,ks){
   const tem=ks.map(k=>d.meses.has(k)), pc=dr.base==='P';
@@ -4504,7 +4520,7 @@ function drAnoHtml(d,ks){
     const cs=calc?[]:drCats(d,L.k,ks), ab=dr.ab.has(L.k)&&cs.length, cor=v=>calc&&L.k!=='liq'?(v>=0?' pos':' neg'):'';
     return `<tr class="${L.t?(cs.length?'dr-t pc-g':'dr-t'):'pc-g'} ${ab?'open':''}"><th scope="row">${cs.length?`<button aria-expanded="${!!ab}" onclick="drAbre('${L.k}')"><i class="fx-chev"></i>${esc(L.nome)}</button>`:esc(L.nome)}</th>${ks.map((k,i)=>tem[i]?cel(d.v(L.k,k),k,d.v('rec',k),(cs.length&&d.v(L.k,k)?'cl':'')+prev(k)+cor(d.v(L.k,k)),` data-l="${L.k}" data-k="${k}"`):'<td><i>·</i></td>').join('')}${cel(tot,'',recT,'tt'+cor(tot))}</tr>`+
     (ab?cs.map(c=>`<tr class="pc-i"><th scope="row">${esc(c.n)}</th>${ks.map((k,i)=>{const v=c.m[k]?c.m[k].v:0;return tem[i]?cel(v,k,d.v('rec',k),(v?'cl':'')+prev(k),` data-l="${L.k}" data-c="${esc(c.n)}" data-k="${k}"`):'<td><i>·</i></td>'}).join('')}${cel(c.t,'',recT,'tt')}</tr>`).join(''):'')};
-  return `<div class="pc-wrap" id="dreTab"><table class="pc dr-a"><thead><tr><th></th>${ks.map(k=>`<th scope="col" class="${prev(k)}">${esc(pjMes(k).split('/')[0])}${k>=d.k0?`<small>${k===d.k0?'parcial':'previsto'}</small>`:''}</th>`).join('')}<th scope="col">Ano</th></tr></thead><tbody>${DR_L.map(linha).join('')}</tbody></table></div>${drNota(d,ks)}`;
+  return `<div class="pc-wrap" id="dreTab"><table class="pc dr-a"><thead><tr><th></th>${ks.map(k=>`<th scope="col" class="${prev(k)}">${esc(pjMes(k).split('/')[0])}${k>=d.k0?`<small>${k===d.k0?'parcial':'previsto'}</small>`:''}</th>`).join('')}<th scope="col">Ano</th></tr></thead><tbody>${DR_L.map(linha).join('')}</tbody></table></div>`;
 }
 const drRe=()=>{const x=$('#dreTab')?.scrollLeft||0;renderDre();if($('#dreTab'))$('#dreTab').scrollLeft=x};
 window.drSet=(c,v)=>{dr[c]=v;drRe()};
